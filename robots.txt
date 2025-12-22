@@ -1,0 +1,13 @@
+# Fichier robots.txt pour la Bibliothèque en Ligne
+
+User-agent: *
+Allow: /
+Disallow: /admin.php
+Disallow: /database.php
+Disallow: /init_database.php
+Disallow: /export_database.php
+Disallow: /config.php
+
+Sitemap: http://localhost/sitemap.xml
+
+# Crawl-delay: 10 (optionnel pour limiter le crawl)

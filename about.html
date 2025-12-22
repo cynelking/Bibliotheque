@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>À propos - Bibliothèque en Ligne</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-info-circle"></i> À propos</h1>
+            <div class="user-info">
+                <a href="index.php" class="btn-back"><i class="fas fa-arrow-left"></i> Accueil</a>
+            </div>
+        </header>
+        
+        <main>
+            <div class="about-container" style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                <h2 style="color: #2c3e50; margin-bottom: 20px;">À propos de la Bibliothèque en Ligne</h2>
+                
+                <div class="about-section">
+                    <h3><i class="fas fa-graduation-cap"></i> Projet Éducatif</h3>
+                    <p>Ce projet a été développé dans le cadre du programme <strong>D-CLIC de l'Organisation Internationale de la Francophonie (OIF)</strong> pour former aux métiers du numérique.</p>
+                    
+                    <h3><i class="fas fa-bullseye"></i> Objectifs du Projet</h3>
+                    <ul style="margin-left: 20px; margin-bottom: 20px;">
+                        <li>Mettre en pratique les compétences en développement web</li>
+                        <li>Créer une application web complète avec PHP et MySQL</li>
+                        <li>Implémenter un système CRUD (Create, Read, Update, Delete)</li>
+                        <li>Développer une interface utilisateur responsive</li>
+                    </ul>
+                    
+                    <h3><i class="fas fa-cogs"></i> Technologies Utilisées</h3>
+                    <div class="tech-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0;">
+                        <div class="tech-item" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <i class="fab fa-html5" style="color: #e34f26; font-size: 2rem;"></i>
+                            <p>HTML5</p>
+                        </div>
+                        <div class="tech-item" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <i class="fab fa-css3-alt" style="color: #1572b6; font-size: 2rem;"></i>
+                            <p>CSS3</p>
+                        </div>
+                        <div class="tech-item" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <i class="fab fa-js" style="color: #f7df1e; font-size: 2rem;"></i>
+                            <p>JavaScript</p>
+                        </div>
+                        <div class="tech-item" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <i class="fab fa-php" style="color: #777bb4; font-size: 2rem;"></i>
+                            <p>PHP</p>
+                        </div>
+                        <div class="tech-item" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                            <i class="fas fa-database" style="color: #4479a1; font-size: 2rem;"></i>
+                            <p>MySQL</p>
+                        </div>
+                    </div>
+                    
+                    <h3><i class="fas fa-feather-alt"></i> Fonctionnalités</h3>
+                    <div class="features-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0;">
+                        <div style="padding: 15px; background: #e8f6ef; border-radius: 8px;">
+                            <h4><i class="fas fa-user-check"></i> Authentification</h4>
+                            <p>Système complet de connexion/déconnexion</p>
+                        </div>
+                        <div style="padding: 15px; background: #e8f6ef; border-radius: 8px;">
+                            <h4><i class="fas fa-search"></i> Recherche</h4>
+                            <p>Recherche avancée par titre et auteur</p>
+                        </div>
+                        <div style="padding: 15px; background: #e8f6ef; border-radius: 8px;">
+                            <h4><i class="fas fa-heart"></i> Liste de Lecture</h4>
+                            <p>Gestion personnalisée des favoris</p>
+                        </div>
+                        <div style="padding: 15px; background: #e8f6ef; border-radius: 8px;">
+                            <h4><i class="fas fa-book-open"></i> Lecture en Ligne</h4>
+                            <p>Accès direct aux livres numériques</p>
+                        </div>
+                    </div>
+                    
+                    <h3><i class="fas fa-code"></i> Structure du Projet</h3>
+                    <pre style="background: #2c3e50; color: white; padding: 15px; border-radius: 5px; overflow-x: auto;">
+📁 bibliotheque_online/
+├── 📄 index.php          # Page d'accueil avec connexion
+├── 📄 login.php         # Traitement de la connexion
+├── 📄 logout.php        # Déconnexion
+├── 📄 search.php        # Recherche de livres
+├── 📄 details.php       # Détails d'un livre
+├── 📄 wishlist.php      # Liste de lecture
+├── 📄 admin.php         # Administration CRUD
+├── 📄 database.php      # Connexion à la base
+├── 📄 init_database.php # Initialisation BD
+├── 📄 style.css         # Styles CSS
+├── 📄 script.js         # JavaScript
+├── 📄 about.html        # Page À propos
+├── 📄 404.php           # Page d'erreur
+└── 📄 README.txt        # Documentation</pre>
+                    
+                    <h3><i class="fas fa-handshake"></i> Contribution</h3>
+                    <p>Ce projet est open source et peut être utilisé comme base d'apprentissage pour les étudiants en développement web.</p>
+                </div>
+                
+                <div class="contact-info" style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h4><i class="fas fa-envelope"></i> Contact</h4>
+                    <p>Programme D-CLIC - Organisation Internationale de la Francophonie</p>
+                    <p>Email: delicoifrogo@gmail.com</p>
+                    <p>Téléphone: (+228) 719 987 05</p>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Bibliothèque en Ligne &copy; 2024 - Programme D-CLIC OIF</p>
+            <p>Formations aux métiers du numérique</p>
+        </footer>
+    </div>
+</body>
+</html>
