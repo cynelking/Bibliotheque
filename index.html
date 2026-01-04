@@ -1,539 +1,123 @@
-<?php require_once 'db_connect.php'; ?>
 <!DOCTYPE html>
-<html lang="fr" class="no-js">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Cynel Books - Bibliothèque en ligne d'excellence littéraire">
-    <title>Cynel Books | Bibliothèque Littéraire Premium</title>
-    
-    <!-- Fonts Premium -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Icons -->
+    <title>Cynel Books - Bibliothèque en ligne</title>
+    <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
-    
-    <!-- Styles CSS -->
-    <link rel="stylesheet" href="styles.css">
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
-    
-    <!-- Préchargement des images critiques -->
-    <link rel="preload" as="image" href="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=1920&h=1080&fit=crop">
-    <link rel="preload" as="image" href="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=600&fit=crop">
-    
-    <style>
-        .no-js .js-only { display: none !important; }
-        .loading { opacity: 0; transition: opacity 0.3s ease; }
-        .loaded { opacity: 1; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body class="no-js loading">
-    <!-- Préloader Luxueux -->
-    <div class="preloader" id="preloader">
-        <div class="preloader-content">
-            <div class="preloader-logo">
-                <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
-                    <path d="M40 0C17.94 0 0 17.94 0 40s17.94 40 40 40 40-17.94 40-40S62.06 0 40 0zm0 75C20.67 75 5 59.33 5 40S20.67 5 40 5s35 15.67 35 35-15.67 35-35 35z" fill="#c9a96e"/>
-                    <path d="M40 10c16.54 0 30 13.46 30 30S56.54 70 40 70 10 56.54 10 40 23.46 10 40 10zm0 55c13.81 0 25-11.19 25-25S53.81 15 40 15 15 26.19 15 40s11.19 25 25 25z" fill="#2c1810"/>
-                    <path d="M55 25L40 40 25 55M25 25l15 15 15 15" stroke="#c9a96e" stroke-width="3" stroke-linecap="round"/>
-                </svg>
-            </div>
-            <div class="preloader-text">
-                <span class="preloader-title">Cynel Books</span>
-                <span class="preloader-subtitle">Bibliothèque d'Excellence</span>
-            </div>
-            <div class="preloader-progress">
-                <div class="progress-bar" id="progressBar"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Navigation Luxueuse -->
-    <nav class="navbar" id="mainNav">
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
         <div class="container">
-            <div class="nav-brand">
-                <a href="index.html" class="logo">
-                    <div class="logo-icon">
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-                            <path d="M16 0C7.163 0 0 7.163 0 16s7.163 16 16 16 16-7.163 16-16S24.837 0 16 0z" fill="#c9a96e"/>
-                            <path d="M22 8L16 16 10 24M10 8l6 8 6 8" stroke="#2c1810" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <span class="logo-text">Cynel <span class="logo-accent">Books</span></span>
-                </a>
+            <a href="index.html" class="logo">
+                <i class="fas fa-book-open"></i>
+                <span>Cynel Books</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="active">Accueil</a>
+                <a href="wishlist.html">Ma Liste</a>
+                <a href="login.html" id="auth-link">Connexion</a>
+                <a href="admin.html" id="admin-link" style="display:none;">Administration</a>
             </div>
-
-            <div class="nav-menu" id="navMenu">
-                <ul class="nav-links">
-                    <li><a href="index.html" class="nav-link active" data-text="Accueil"><i class="fas fa-home"></i> <span>Accueil</span></a></li>
-                    <li><a href="recherche.php" class="nav-link" data-text="Collection"><i class="fas fa-book-open"></i> <span>Collection</span></a></li>
-                    <li><a href="nouveautes.php" class="nav-link" data-text="Nouveautés"><i class="fas fa-star"></i> <span>Nouveautés</span></a></li>
-                    <li><a href="auteurs.php" class="nav-link" data-text="Auteurs"><i class="fas fa-user-edit"></i> <span>Auteurs</span></a></li>
-                    <li><a href="abonnements.html" class="nav-link premium" data-text="Premium"><i class="fas fa-crown"></i> <span>Premium</span></a></li>
-                </ul>
-            </div>
-
-            <div class="nav-actions">
-                <div class="search-toggle" id="searchToggle">
-                    <i class="fas fa-search"></i>
-                </div>
-                <div class="user-menu" id="userMenu">
-                    <?php if (isset($_SESSION['user_id'])): ?>
-                        <div class="user-avatar">
-                            <img src="<?php echo obtenir_avatar($_SESSION['user_email']); ?>" alt="Avatar">
-                            <span class="user-badge <?php echo $_SESSION['user_abonnement']; ?>">
-                                <i class="fas fa-<?php echo $_SESSION['user_abonnement'] == 'diamant' ? 'gem' : 'crown'; ?>"></i>
-                            </span>
-                        </div>
-                        <div class="user-dropdown">
-                            <a href="dashboard.php" class="dropdown-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-                            <a href="wishlist.html" class="dropdown-item"><i class="fas fa-heart"></i> Ma liste</a>
-                            <a href="profile.php" class="dropdown-item"><i class="fas fa-user"></i> Mon profil</a>
-                            <?php if (est_admin()): ?>
-                                <a href="admin.php" class="dropdown-item admin"><i class="fas fa-cogs"></i> Administration</a>
-                            <?php endif; ?>
-                            <div class="dropdown-divider"></div>
-                            <a href="logout.php" class="dropdown-item logout"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
-                        </div>
-                    <?php else: ?>
-                        <a href="login.html" class="btn-auth"><i class="fas fa-sign-in-alt"></i> Connexion</a>
-                        <a href="register.html" class="btn-auth btn-register"><i class="fas fa-user-plus"></i> Inscription</a>
-                    <?php endif; ?>
-                </div>
-                <button class="nav-toggle" id="navToggle">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
-            </div>
-
-            <!-- Barre de recherche flottante -->
-            <div class="search-overlay" id="searchOverlay">
-                <div class="search-container">
-                    <div class="search-header">
-                        <h3>Recherche Avancée</h3>
-                        <button class="search-close" id="searchClose"><i class="fas fa-times"></i></button>
-                    </div>
-                    <form action="results.html" method="GET" class="search-form" id="searchForm">
-                        <div class="search-input-group">
-                            <i class="fas fa-search search-icon"></i>
-                            <input type="text" name="query" placeholder="Rechercher un livre, un auteur, un genre..." autocomplete="off">
-                            <button type="submit" class="search-submit"><i class="fas fa-arrow-right"></i></button>
-                        </div>
-                        <div class="search-filters">
-                            <div class="filter-group">
-                                <label><i class="fas fa-bookmark"></i> Genre</label>
-                                <select name="genre">
-                                    <option value="">Tous les genres</option>
-                                    <option value="Roman">Roman</option>
-                                    <option value="Science-Fiction">Science-Fiction</option>
-                                    <option value="Poésie">Poésie</option>
-                                    <option value="Histoire">Histoire</option>
-                                    <option value="Philosophie">Philosophie</option>
-                                </select>
-                            </div>
-                            <div class="filter-group">
-                                <label><i class="fas fa-star"></i> Notation</label>
-                                <select name="rating">
-                                    <option value="">Toutes notes</option>
-                                    <option value="4.5">4.5+ étoiles</option>
-                                    <option value="4.0">4.0+ étoiles</option>
-                                    <option value="3.5">3.5+ étoiles</option>
-                                </select>
-                            </div>
-                        </div>
-                    </form>
-                </div>
+            <div class="user-info" id="user-info" style="display:none;">
+                <span id="username"></span>
+                <a href="#" id="logout-btn">Déconnexion</a>
             </div>
         </div>
     </nav>
 
-    <!-- Héro Section avec Parallax -->
-    <header class="hero" id="hero">
-        <div class="hero-background" data-parallax="0.5">
-            <div class="hero-overlay"></div>
-            <div class="particles-container" id="particles"></div>
-        </div>
-        
+    <!-- Hero Section -->
+    <header class="hero">
         <div class="container">
             <div class="hero-content">
-                <div class="hero-badge">
-                    <span class="badge-premium"><i class="fas fa-gem"></i> Édition Luxe</span>
-                </div>
+                <h1>Bienvenue à <span class="highlight">Cynel Books</span></h1>
+                <p class="subtitle">Découvrez notre vaste collection de livres numériques et gérez votre propre bibliothèque personnelle</p>
                 
-                <h1 class="hero-title">
-                    <span class="title-line">Découvrez l'Excellence</span>
-                    <span class="title-line">Littéraire avec</span>
-                    <span class="title-line accent">Cynel Books</span>
-                </h1>
-                
-                <p class="hero-subtitle">
-                    Une collection curatoriale des plus grands chefs-d'œuvre littéraires, 
-                    soigneusement sélectionnés pour les esprits exigeants.
-                </p>
-                
-                <div class="hero-actions">
-                    <a href="recherche.php" class="btn-hero btn-primary">
-                        <span>Explorer la Collection</span>
-                        <i class="fas fa-arrow-right"></i>
-                    </a>
-                    <a href="#featured" class="btn-hero btn-secondary" data-scroll>
-                        <span>Découvrir les Trésors</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </a>
-                </div>
-                
-                <div class="hero-stats">
-                    <div class="stat">
-                        <div class="stat-number" data-count="15000">0</div>
-                        <div class="stat-label">Livres Premium</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-number" data-count="1200">0</div>
-                        <div class="stat-label">Auteurs d'Exception</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-number" data-count="98">0</div>
-                        <div class="stat-label">% de Satisfaction</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Vague décorative -->
-        <div class="hero-wave">
-            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
-                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"></path>
-            </svg>
-        </div>
-    </header>
-
-    <!-- Section Livres en Vedette -->
-    <section class="featured-section" id="featured">
-        <div class="container">
-            <div class="section-header">
-                <div class="section-badge">
-                    <i class="fas fa-crown"></i>
-                    <span>Sélection Exclusive</span>
-                </div>
-                <h2 class="section-title">Trésors Littéraires <span class="accent">Cynel</span></h2>
-                <p class="section-subtitle">Des œuvres intemporelles qui ont marqué l'histoire de la littérature</p>
-            </div>
-
-            <div class="featured-carousel" id="featuredCarousel">
-                <div class="carousel-container">
-                    <!-- Les livres seront chargés dynamiquement via JavaScript -->
-                </div>
-                <div class="carousel-controls">
-                    <button class="carousel-prev" id="carouselPrev">
-                        <i class="fas fa-chevron-left"></i>
-                    </button>
-                    <button class="carousel-next" id="carouselNext">
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
-                </div>
-                <div class="carousel-indicators" id="carouselIndicators"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section Abonnements Premium -->
-    <section class="subscription-section" id="subscription">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Accès <span class="accent">Premium</span> Illimité</h2>
-                <p class="section-subtitle">Choisissez l'excellence qui correspond à vos ambitions littéraires</p>
-            </div>
-
-            <div class="subscription-cards">
-                <div class="subscription-card" data-plan="argent">
-                    <div class="plan-header">
-                        <div class="plan-icon">
-                            <i class="fas fa-medal"></i>
-                        </div>
-                        <h3 class="plan-name">Argent</h3>
-                        <div class="plan-price">
-                            <span class="price">19,99€</span>
-                            <span class="period">/mois</span>
-                        </div>
-                    </div>
-                    <ul class="plan-features">
-                        <li><i class="fas fa-check"></i> Accès à 5,000+ livres</li>
-                        <li><i class="fas fa-check"></i> 3 emprunts simultanés</li>
-                        <li><i class="fas fa-check"></i> Liste de lecture personnelle</li>
-                        <li><i class="fas fa-times"></i> Accès aux éditions rares</li>
-                        <li><i class="fas fa-times"></i> Rencontres d'auteurs</li>
-                    </ul>
-                    <a href="register.html?plan=argent" class="btn-plan">Choisir ce plan</a>
-                </div>
-
-                <div class="subscription-card featured" data-plan="or">
-                    <div class="plan-badge">Plus Populaire</div>
-                    <div class="plan-header">
-                        <div class="plan-icon">
-                            <i class="fas fa-crown"></i>
-                        </div>
-                        <h3 class="plan-name">Or</h3>
-                        <div class="plan-price">
-                            <span class="price">39,99€</span>
-                            <span class="period">/mois</span>
-                        </div>
-                    </div>
-                    <ul class="plan-features">
-                        <li><i class="fas fa-check"></i> Accès à 10,000+ livres</li>
-                        <li><i class="fas fa-check"></i> 8 emprunts simultanés</li>
-                        <li><i class="fas fa-check"></i> Éditions annotées</li>
-                        <li><i class="fas fa-check"></i> Accès aux éditions rares</li>
-                        <li><i class="fas fa-times"></i> Rencontres d'auteurs</li>
-                    </ul>
-                    <a href="register.html?plan=or" class="btn-plan btn-primary">Choisir ce plan</a>
-                </div>
-
-                <div class="subscription-card" data-plan="diamant">
-                    <div class="plan-header">
-                        <div class="plan-icon">
-                            <i class="fas fa-gem"></i>
-                        </div>
-                        <h3 class="plan-name">Diamant</h3>
-                        <div class="plan-price">
-                            <span class="price">79,99€</span>
-                            <span class="period">/mois</span>
-                        </div>
-                    </div>
-                    <ul class="plan-features">
-                        <li><i class="fas fa-check"></i> Accès illimité complet</li>
-                        <li><i class="fas fa-check"></i> 15 emprunts simultanés</li>
-                        <li><i class="fas fa-check"></i> Éditions collector</li>
-                        <li><i class="fas fa-check"></i> Livres dédicacés</li>
-                        <li><i class="fas fa-check"></i> Rencontres VIP avec auteurs</li>
-                    </ul>
-                    <a href="register.html?plan=diamant" class="btn-plan">Choisir ce plan</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section Auteurs du Mois -->
-    <section class="authors-section">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Auteurs <span class="accent">Phares</span></h2>
-                <p class="section-subtitle">Découvrez les maîtres de la littérature mondiale</p>
-            </div>
-
-            <div class="authors-grid" id="authorsGrid">
-                <!-- Les auteurs seront chargés dynamiquement -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Section Newsletter -->
-    <section class="newsletter-section">
-        <div class="container">
-            <div class="newsletter-card">
-                <div class="newsletter-content">
-                    <h3>Restez Inspiré</h3>
-                    <p>Recevez chaque semaine notre sélection curatoriale des meilleures découvertes littéraires</p>
-                    <form class="newsletter-form" id="newsletterForm">
-                        <div class="input-group">
-                            <input type="email" placeholder="Votre email professionnel" required>
-                            <button type="submit">
-                                <span>S'abonner</span>
-                                <i class="fas fa-paper-plane"></i>
+                <!-- Search Form -->
+                <div class="search-container">
+                    <form action="results.html" method="get" id="search-form">
+                        <div class="search-box">
+                            <input type="text" name="query" placeholder="Rechercher un livre par titre, auteur ou éditeur..." required>
+                            <select name="search-type">
+                                <option value="titre">Titre</option>
+                                <option value="auteur">Auteur</option>
+                                <option value="maison_edition">Éditeur</option>
+                                <option value="all">Tout</option>
+                            </select>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-search"></i> Rechercher
                             </button>
-                        </div>
-                        <div class="form-check">
-                            <input type="checkbox" id="newsletterConsent" required>
-                            <label for="newsletterConsent">J'accepte de recevoir la newsletter Cynel Books</label>
                         </div>
                     </form>
                 </div>
-                <div class="newsletter-image">
-                    <div class="floating-books">
-                        <div class="book-float" style="--delay: 0s"><i class="fas fa-book"></i></div>
-                        <div class="book-float" style="--delay: 1s"><i class="fas fa-book-open"></i></div>
-                        <div class="book-float" style="--delay: 2s"><i class="fas fa-pen-nib"></i></div>
-                    </div>
-                </div>
             </div>
         </div>
-    </section>
+    </header>
 
-    <!-- Footer Luxueux -->
+    <!-- Main Content -->
+    <main class="container">
+        <section class="intro-section">
+            <h2>À propos de Cynel Books</h2>
+            <p>Cynel Books est votre bibliothèque numérique moderne qui vous permet d'explorer, d'emprunter et de gérer une collection variée de livres. Notre plateforme offre une expérience utilisateur intuitive avec des fonctionnalités avancées pour les passionnés de lecture.</p>
+            
+            <div class="features">
+                <div class="feature-card">
+                    <i class="fas fa-book"></i>
+                    <h3>Collection Variée</h3>
+                    <p>Accédez à des milliers de livres de différents genres et auteurs.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-list-check"></i>
+                    <h3>Liste Personnelle</h3>
+                    <p>Créez et gérez votre propre liste de lecture personnalisée.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-search"></i>
+                    <h3>Recherche Avancée</h3>
+                    <p>Trouvez facilement les livres qui vous intéressent avec notre moteur de recherche.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-user-shield"></i>
+                    <h3>Sécurisé</h3>
+                    <p>Vos données et vos informations personnelles sont protégées.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="how-to-section">
+            <h2>Comment utiliser Cynel Books</h2>
+            <ol class="instructions">
+                <li>Créez un compte gratuit ou connectez-vous si vous en avez déjà un.</li>
+                <li>Utilisez la barre de recherche pour trouver des livres par titre, auteur ou éditeur.</li>
+                <li>Consultez les détails complets de chaque livre sur sa page dédiée.</li>
+                <li>Ajoutez les livres qui vous intéressent à votre liste de lecture personnelle.</li>
+                <li>Gérez votre liste en ajoutant ou supprimant des livres selon vos préférences.</li>
+            </ol>
+        </section>
+    </main>
+
+    <!-- Footer -->
     <footer class="footer">
-        <div class="footer-waves">
-            <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
-                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"></path>
-            </svg>
-        </div>
-
         <div class="container">
-            <div class="footer-grid">
-                <div class="footer-col">
-                    <div class="footer-logo">
-                        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-                            <path d="M20 0C8.96 0 0 8.96 0 20s8.96 20 20 20 20-8.96 20-20S31.04 0 20 0z" fill="#c9a96e"/>
-                            <path d="M27.5 10L20 20 12.5 30M12.5 10l7.5 10 7.5 10" stroke="#2c1810" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                        <div class="logo-text">Cynel <span class="accent">Books</span></div>
-                    </div>
-                    <p class="footer-description">
-                        Bibliothèque d'excellence littéraire dédiée aux esprits curieux et exigeants.
-                    </p>
-                    <div class="social-links">
-                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
-                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
-                        <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
-                        <a href="#" class="social-link"><i class="fab fa-goodreads"></i></a>
-                    </div>
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-book-open"></i>
+                    <span>Cynel Books</span>
                 </div>
-
-                <div class="footer-col">
-                    <h4>Explorer</h4>
-                    <ul class="footer-links">
-                        <li><a href="recherche.php">Collection Complète</a></li>
-                        <li><a href="nouveautes.php">Nouveautés</a></li>
-                        <li><a href="auteurs.php">Auteurs Célèbres</a></li>
-                        <li><a href="genres.php">Genres Littéraires</a></li>
-                        <li><a href="best-sellers.php">Best-Sellers</a></li>
-                    </ul>
+                <p>Votre bibliothèque numérique moderne & professionnelle</p>
+                <div class="footer-links">
+                    <a href="#">Mentions légales</a>
+                    <a href="#">Politique de confidentialité</a>
+                    <a href="#">Contact</a>
                 </div>
-
-                <div class="footer-col">
-                    <h4>Services</h4>
-                    <ul class="footer-links">
-                        <li><a href="abonnements.html">Abonnements</a></li>
-                        <li><a href="emprunts.php">Mes Emprunts</a></li>
-                        <li><a href="wishlist.html">Liste de Souhaits</a></li>
-                        <li><a href="recommandations.php">Recommandations</a></li>
-                        <li><a href="club-lecture.php">Club de Lecture</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Contact</h4>
-                    <ul class="footer-contact">
-                        <li><i class="fas fa-map-marker-alt"></i> 24 Rue de la Littérature, Paris</li>
-                        <li><i class="fas fa-phone"></i> +33 1 23 45 67 89</li>
-                        <li><i class="fas fa-envelope"></i> contact@cynelbooks.com</li>
-                        <li><i class="fas fa-clock"></i> Lun-Ven: 9h-18h</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="footer-bottom">
-                <div class="copyright">
-                    &copy; 2024 Cynel Books. Tous droits réservés.
-                </div>
-                <div class="footer-legal">
-                    <a href="privacy.html">Confidentialité</a>
-                    <a href="terms.html">Conditions d'utilisation</a>
-                    <a href="cookies.html">Cookies</a>
-                </div>
+                <p class="copyright">&copy; 2025 Cynel Books. Tous droits réservés.</p>
             </div>
         </div>
     </footer>
 
-    <!-- Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="js/main.js"></script>
-    <script src="js/animations.js"></script>
-    <script src="js/particles.js"></script>
-    <script>
-        // Détection JS
-        document.documentElement.classList.remove('no-js');
-        document.documentElement.classList.add('js-enabled');
-
-        // Préloader
-        window.addEventListener('load', function() {
-            const preloader = document.getElementById('preloader');
-            const progressBar = document.getElementById('progressBar');
-            const body = document.body;
-            
-            // Simulation de progression
-            let progress = 0;
-            const interval = setInterval(() => {
-                progress += Math.random() * 15;
-                if (progress > 100) progress = 100;
-                progressBar.style.width = progress + '%';
-                
-                if (progress >= 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        preloader.style.opacity = '0';
-                        preloader.style.visibility = 'hidden';
-                        body.classList.remove('loading');
-                        body.classList.add('loaded');
-                        
-                        // Initialiser les animations
-                        if (typeof initAnimations === 'function') {
-                            initAnimations();
-                        }
-                        
-                        // Initialiser les particules
-                        if (typeof initParticles === 'function') {
-                            initParticles();
-                        }
-                    }, 500);
-                }
-            }, 50);
-        });
-
-        // Navigation smooth scroll
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                if(this.getAttribute('href') === '#') return;
-                
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if(target) {
-                    window.scrollTo({
-                        top: target.offsetTop - 80,
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
-
-        // Animation des stats
-        function animateStats() {
-            const statNumbers = document.querySelectorAll('.stat-number');
-            statNumbers.forEach(stat => {
-                const target = parseInt(stat.getAttribute('data-count'));
-                const increment = target / 100;
-                let current = 0;
-                
-                const timer = setInterval(() => {
-                    current += increment;
-                    if(current > target) {
-                        stat.textContent = target;
-                        clearInterval(timer);
-                    } else {
-                        stat.textContent = Math.floor(current);
-                    }
-                }, 20);
-            });
-        }
-
-        // Intersection Observer pour l'animation des stats
-        const statsObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if(entry.isIntersecting) {
-                    animateStats();
-                    statsObserver.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.5 });
-
-        const heroStats = document.querySelector('.hero-stats');
-        if(heroStats) {
-            statsObserver.observe(heroStats);
-        }
-    </script>
+    <script src="js/script.js"></script>
 </body>
 </html>

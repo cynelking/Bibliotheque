@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration - Cynel Books</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-page">
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-book-open"></i>
+                <span>Cynel Books</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Accueil</a>
+                <a href="admin.html" class="active">Administration</a>
+                <a href="#" id="logout-btn-admin">Déconnexion</a>
+            </div>
+            <div class="admin-badge">
+                <i class="fas fa-user-shield"></i>
+                <span>Administrateur</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="admin-header">
+            <h1><i class="fas fa-user-shield"></i> Panneau d'administration</h1>
+            <p>Gérez les livres et les utilisateurs de la bibliothèque Cynel Books</p>
+        </div>
+        
+        <div class="admin-stats">
+            <div class="stat-card admin-stat">
+                <i class="fas fa-book"></i>
+                <div class="stat-content">
+                    <span class="stat-number" id="total-books-admin">0</span>
+                    <span class="stat-label">Livres dans la bibliothèque</span>
+                </div>
+            </div>
+            <div class="stat-card admin-stat">
+                <i class="fas fa-users"></i>
+                <div class="stat-content">
+                    <span class="stat-number" id="total-users">0</span>
+                    <span class="stat-label">Utilisateurs inscrits</span>
+                </div>
+            </div>
+            <div class="stat-card admin-stat">
+                <i class="fas fa-list-check"></i>
+                <div class="stat-content">
+                    <span class="stat-number" id="total-wishlists">0</span>
+                    <span class="stat-label">Listes de lecture actives</span>
+                </div>
+            </div>
+            <div class="stat-card admin-stat">
+                <i class="fas fa-exchange-alt"></i>
+                <div class="stat-content">
+                    <span class="stat-number" id="total-loans">0</span>
+                    <span class="stat-label">Emprunts en cours</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="books-tab">Gestion des livres</button>
+            <button class="tab-btn" data-tab="users-tab">Gestion des utilisateurs</button>
+            <button class="tab-btn" data-tab="loans-tab">Gestion des emprunts</button>
+        </div>
+        
+        <!-- Onglet Gestion des livres -->
+        <div class="tab-content active" id="books-tab">
+            <div class="admin-section-header">
+                <h2><i class="fas fa-book"></i> Gestion des livres</h2>
+                <button class="btn-primary" id="add-book-btn">
+                    <i class="fas fa-plus"></i> Ajouter un livre
+                </button>
+            </div>
+            
+            <!-- Formulaire d'ajout de livre (caché par défaut) -->
+            <div class="add-book-form" id="add-book-form" style="display:none;">
+                <h3><i class="fas fa-plus-circle"></i> Ajouter un nouveau livre</h3>
+                <form id="new-book-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="book-title">Titre du livre *</label>
+                            <input type="text" id="book-title" name="titre" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-author">Auteur *</label>
+                            <input type="text" id="book-author" name="auteur" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="book-description">Description</label>
+                        <textarea id="book-description" name="description" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="book-publisher">Maison d'édition *</label>
+                            <input type="text" id="book-publisher" name="maison_edition" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="book-copies">Nombre d'exemplaires *</label>
+                            <input type="number" id="book-copies" name="nombre_exemplaires" min="1" value="1" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="book-image">URL de l'image du livre</label>
+                        <input type="url" id="book-image" name="image" placeholder="https://exemple.com/image.jpg">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer le livre
+                        </button>
+                        <button type="button" class="btn-secondary" id="cancel-add-book">
+                            Annuler
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Liste des livres -->
+            <div class="admin-table-container">
+                <div class="table-actions">
+                    <div class="search-box admin-search">
+                        <input type="text" placeholder="Rechercher un livre..." id="book-search">
+                        <button type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="table-info">
+                        <span id="books-count">0</span> livres trouvés
+                    </div>
+                </div>
+                
+                <table class="admin-table" id="books-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Titre</th>
+                            <th>Auteur</th>
+                            <th>Éditeur</th>
+                            <th>Exemplaires</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="books-table-body">
+                        <!-- Les livres seront chargés dynamiquement ici -->
+                    </tbody>
+                </table>
+                
+                <div class="table-footer">
+                    <div class="pagination">
+                        <button class="pagination-btn" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span class="pagination-info">Page 1 sur 1</span>
+                        <button class="pagination-btn" disabled>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Onglet Gestion des utilisateurs -->
+        <div class="tab-content" id="users-tab">
+            <div class="admin-section-header">
+                <h2><i class="fas fa-users"></i> Gestion des utilisateurs</h2>
+            </div>
+            
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Email</th>
+                            <th>Date d'inscription</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Dupont</td>
+                            <td>Jean</td>
+                            <td>jean.dupont@email.com</td>
+                            <td>2023-10-15</td>
+                            <td>
+                                <button class="btn-action btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Martin</td>
+                            <td>Sophie</td>
+                            <td>sophie.martin@email.com</td>
+                            <td>2023-10-20</td>
+                            <td>
+                                <button class="btn-action btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-action btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Onglet Gestion des emprunts -->
+        <div class="tab-content" id="loans-tab">
+            <div class="admin-section-header">
+                <h2><i class="fas fa-exchange-alt"></i> Gestion des emprunts</h2>
+            </div>
+            
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID Emprunt</th>
+                            <th>Livre</th>
+                            <th>Utilisateur</th>
+                            <th>Date d'emprunt</th>
+                            <th>Date de retour prévue</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>L'Étranger</td>
+                            <td>Jean Dupont</td>
+                            <td>2023-11-01</td>
+                            <td>2023-11-15</td>
+                            <td><span class="status-badge status-active">En cours</span></td>
+                            <td>
+                                <button class="btn-action btn-success">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>1984</td>
+                            <td>Sophie Martin</td>
+                            <td>2023-10-25</td>
+                            <td>2023-11-08</td>
+                            <td><span class="status-badge status-returned">Retourné</span></td>
+                            <td>
+                                <button class="btn-action btn-primary" disabled>
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-book-open"></i>
+                    <span>Cynel Books</span>
+                </div>
+                <p>Panneau d'administration - Accès restreint</p>
+                <p class="copyright">&copy; 2025 Cynel Books. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de confirmation de suppression -->
+    <div class="modal" id="delete-modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Confirmer la suppression</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer ce livre ? Cette action est irréversible.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-delete">Annuler</button>
+                <button class="btn-danger" id="confirm-delete">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

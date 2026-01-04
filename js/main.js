@@ -1,422 +1,291 @@
-// Main JavaScript file for Cynel Books
-
-class CynelBooks {
-    constructor() {
-        this.init();
+// Script principal d'initialisation
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Cynel Books - Bibliothèque en ligne chargée');
+    
+    // Vérifier l'authentification
+    AuthManager.checkLogin();
+    
+    // Initialiser les fonctionnalités selon la page
+    const currentPage = window.location.pathname.split('/').pop();
+    
+    switch(currentPage) {
+        case 'index.html':
+        case '':
+            initHomePage();
+            break;
+        case 'results.html':
+            initResultsPage();
+            break;
+        case 'details.html':
+            initDetailsPage();
+            break;
+        case 'wishlist.html':
+            initWishlistPage();
+            break;
+        case 'admin.html':
+            // L'admin est géré par admin-manager.js
+            break;
+        case 'login.html':
+        case 'register.html':
+            initAuthPages();
+            break;
     }
+    
+    // Initialiser les écouteurs d'événements globaux
+    initGlobalEvents();
+});
 
-    init() {
-        this.setupNavigation();
-        this.setupSearch();
-        this.setupCarousel();
-        this.setupAnimations();
-        this.setupNewsletter();
-        this.setupScrollEffects();
-    }
-
-    setupNavigation() {
-        const nav = document.getElementById('mainNav');
-        const navToggle = document.getElementById('navToggle');
-        const navMenu = document.getElementById('navMenu');
-        const searchToggle = document.getElementById('searchToggle');
-        const searchOverlay = document.getElementById('searchOverlay');
-        const searchClose = document.getElementById('searchClose');
-
-        // Scroll effect on navbar
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
-                nav.classList.add('scrolled');
-            } else {
-                nav.classList.remove('scrolled');
-            }
-        });
-
-        // Mobile menu toggle
-        if (navToggle && navMenu) {
-            navToggle.addEventListener('click', () => {
-                navMenu.classList.toggle('active');
-                navToggle.classList.toggle('active');
-            });
-        }
-
-        // Search overlay
-        if (searchToggle && searchOverlay) {
-            searchToggle.addEventListener('click', () => {
-                searchOverlay.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            });
-        }
-
-        if (searchClose && searchOverlay) {
-            searchClose.addEventListener('click', () => {
-                searchOverlay.classList.remove('active');
-                document.body.style.overflow = '';
-            });
-        }
-
-        // Close search on escape
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && searchOverlay.classList.contains('active')) {
-                searchOverlay.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        });
-    }
-
-    setupSearch() {
-        const searchForm = document.getElementById('searchForm');
-        const searchInput = searchForm?.querySelector('input[name="query"]');
-
-        if (searchForm) {
-            searchForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const query = searchInput.value.trim();
-                if (query) {
-                    window.location.href = `results.html?query=${encodeURIComponent(query)}`;
-                }
-            });
-        }
-
-        // Search suggestions
-        if (searchInput) {
-            let debounceTimer;
-            searchInput.addEventListener('input', (e) => {
-                clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(() => {
-                    this.fetchSearchSuggestions(e.target.value);
-                }, 300);
-            });
-        }
-    }
-
-    async fetchSearchSuggestions(query) {
-        if (query.length < 2) return;
-
-        try {
-            const response = await fetch(`api/search-suggestions.php?q=${encodeURIComponent(query)}`);
-            const suggestions = await response.json();
-            this.displaySearchSuggestions(suggestions);
-        } catch (error) {
-            console.error('Error fetching suggestions:', error);
-        }
-    }
-
-    displaySearchSuggestions(suggestions) {
-        // Implementation for displaying search suggestions
-        console.log('Suggestions:', suggestions);
-    }
-
-    setupCarousel() {
-        const carousel = document.getElementById('featuredCarousel');
-        if (!carousel) return;
-
-        const container = carousel.querySelector('.carousel-container');
-        const items = container.querySelectorAll('.carousel-item');
-        const prevBtn = carousel.querySelector('.carousel-prev');
-        const nextBtn = carousel.querySelector('.carousel-next');
-        const indicators = carousel.querySelector('.carousel-indicators');
-
-        let currentIndex = 0;
-        const itemWidth = items[0]?.offsetWidth + 32; // width + gap
-        const totalItems = items.length;
-        const visibleItems = Math.min(3, totalItems);
-
-        // Create indicators
-        if (indicators && totalItems > visibleItems) {
-            for (let i = 0; i <= totalItems - visibleItems; i++) {
-                const indicator = document.createElement('button');
-                indicator.className = 'carousel-indicator';
-                if (i === 0) indicator.classList.add('active');
-                indicator.addEventListener('click', () => this.goToSlide(i));
-                indicators.appendChild(indicator);
-            }
-        }
-
-        // Previous button
-        if (prevBtn) {
-            prevBtn.addEventListener('click', () => {
-                if (currentIndex > 0) {
-                    currentIndex--;
-                    this.updateCarousel();
-                }
-            });
-        }
-
-        // Next button
-        if (nextBtn) {
-            nextBtn.addEventListener('click', () => {
-                if (currentIndex < totalItems - visibleItems) {
-                    currentIndex++;
-                    this.updateCarousel();
-                }
-            });
-        }
-
-        // Auto-rotate carousel
-        let autoSlide = setInterval(() => {
-            if (currentIndex >= totalItems - visibleItems) {
-                currentIndex = 0;
-            } else {
-                currentIndex++;
-            }
-            this.updateCarousel();
-        }, 5000);
-
-        // Pause auto-slide on hover
-        carousel.addEventListener('mouseenter', () => {
-            clearInterval(autoSlide);
-        });
-
-        carousel.addEventListener('mouseleave', () => {
-            autoSlide = setInterval(() => {
-                if (currentIndex >= totalItems - visibleItems) {
-                    currentIndex = 0;
-                } else {
-                    currentIndex++;
-                }
-                this.updateCarousel();
-            }, 5000);
-        });
-
-        // Update function
-        this.updateCarousel = () => {
-            const translateX = -currentIndex * itemWidth;
-            container.style.transform = `translateX(${translateX}px)`;
-
-            // Update indicators
-            const indicatorElements = indicators?.querySelectorAll('.carousel-indicator');
-            indicatorElements?.forEach((indicator, index) => {
-                indicator.classList.toggle('active', index === currentIndex);
-            });
-        };
-
-        // Load carousel items dynamically
-        this.loadCarouselItems();
-    }
-
-    async loadCarouselItems() {
-        try {
-            const response = await fetch('api/featured-books.php');
-            const books = await response.json();
-            const container = document.querySelector('.carousel-container');
-
-            books.forEach(book => {
-                const item = document.createElement('div');
-                item.className = 'carousel-item';
-                if (book.featured) item.classList.add('featured');
-
-                item.innerHTML = `
-                    <div class="book-image">
-                        <img src="${book.image_url}" alt="${book.titre}" loading="lazy">
-                    </div>
-                    <div class="book-info">
-                        <span class="book-category">${book.genre}</span>
-                        <h3 class="book-title">${book.titre}</h3>
-                        <p class="book-author">${book.auteur}</p>
-                        <div class="book-rating">
-                            <div class="stars">
-                                ${this.generateStars(book.notation)}
-                            </div>
-                            <span class="rating-value">${book.notation}/5.0</span>
-                        </div>
-                        <p class="book-description">${book.description.substring(0, 150)}...</p>
-                        <div class="book-actions">
-                            <button class="btn-book btn-details" onclick="window.location.href='details.html?id=${book.id}'">
-                                <i class="fas fa-info-circle"></i> Détails
-                            </button>
-                            <button class="btn-book btn-wishlist" data-book-id="${book.id}">
-                                <i class="fas fa-heart"></i> Ajouter
-                            </button>
-                        </div>
-                    </div>
-                `;
-
-                container.appendChild(item);
-            });
-        } catch (error) {
-            console.error('Error loading carousel items:', error);
-        }
-    }
-
-    generateStars(rating) {
-        const fullStars = Math.floor(rating);
-        const halfStar = rating % 1 >= 0.5;
-        const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
-
-        let stars = '';
-        
-        for (let i = 0; i < fullStars; i++) {
-            stars += '<i class="fas fa-star"></i>';
-        }
-        
-        if (halfStar) {
-            stars += '<i class="fas fa-star-half-alt"></i>';
-        }
-        
-        for (let i = 0; i < emptyStars; i++) {
-            stars += '<i class="far fa-star"></i>';
-        }
-        
-        return stars;
-    }
-
-    setupAnimations() {
-        // Intersection Observer for scroll animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animate');
-                }
-            });
-        }, observerOptions);
-
-        // Observe elements with animation classes
-        document.querySelectorAll('.featured-section, .subscription-section, .authors-section').forEach(section => {
-            observer.observe(section);
-        });
-    }
-
-    setupNewsletter() {
-        const newsletterForm = document.getElementById('newsletterForm');
-        if (newsletterForm) {
-            newsletterForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                
-                const email = newsletterForm.querySelector('input[type="email"]').value;
-                const consent = newsletterForm.querySelector('input[type="checkbox"]').checked;
-
-                if (!consent) {
-                    this.showNotification('Veuillez accepter les conditions', 'error');
-                    return;
-                }
-
-                try {
-                    const response = await fetch('api/newsletter-subscribe.php', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ email, consent })
-                    });
-
-                    const result = await response.json();
-                    
-                    if (result.success) {
-                        this.showNotification('Merci pour votre inscription !', 'success');
-                        newsletterForm.reset();
-                    } else {
-                        this.showNotification(result.message || 'Une erreur est survenue', 'error');
-                    }
-                } catch (error) {
-                    console.error('Error subscribing to newsletter:', error);
-                    this.showNotification('Une erreur est survenue', 'error');
-                }
-            });
-        }
-    }
-
-    showNotification(message, type = 'info') {
-        const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
-        notification.innerHTML = `
-            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
-            <span>${message}</span>
-        `;
-
-        document.body.appendChild(notification);
-
-        // Show notification
-        setTimeout(() => notification.classList.add('show'), 100);
-
-        // Remove after 5 seconds
-        setTimeout(() => {
-            notification.classList.remove('show');
-            setTimeout(() => notification.remove(), 300);
-        }, 5000);
-    }
-
-    setupScrollEffects() {
-        // Parallax effect for hero
-        const heroBackground = document.querySelector('.hero-background');
-        if (heroBackground && heroBackground.dataset.parallax) {
-            const parallaxSpeed = parseFloat(heroBackground.dataset.parallax);
+function initHomePage() {
+    // Gérer la recherche
+    const searchForm = document.getElementById('search-form');
+    if (searchForm) {
+        searchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
             
-            window.addEventListener('scroll', () => {
-                const scrolled = window.pageYOffset;
-                heroBackground.style.transform = `translateY(${scrolled * parallaxSpeed}px)`;
-            });
-        }
-
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                if (this.getAttribute('href') === '#') return;
-
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    const headerHeight = document.getElementById('mainNav')?.offsetHeight || 80;
-                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight;
-
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: 'smooth'
-                    });
-                }
-            });
+            const query = this.querySelector('input[name="query"]').value;
+            const searchType = this.querySelector('select[name="search-type"]').value;
+            
+            if (query.trim()) {
+                window.location.href = `results.html?query=${encodeURIComponent(query)}&search-type=${searchType}`;
+            }
         });
     }
 }
 
-// Initialize when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-    const cynelBooks = new CynelBooks();
+function initResultsPage() {
+    // Charger les résultats de recherche
+    const params = new URLSearchParams(window.location.search);
+    const query = params.get('query');
+    const searchType = params.get('search-type') || 'all';
     
-    // Add loaded class to body
-    document.body.classList.add('loaded');
-});
-
-// Utility functions
-class CynelUtils {
-    static formatNumber(num) {
-        return new Intl.NumberFormat('fr-FR').format(num);
-    }
-
-    static formatDate(dateString) {
-        return new Date(dateString).toLocaleDateString('fr-FR', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
+    if (query) {
+        // Mettre à jour le titre
+        const pageTitle = document.querySelector('.page-header h1');
+        if (pageTitle) {
+            pageTitle.innerHTML = `<i class="fas fa-search"></i> Résultats pour "${query}"`;
+        }
+        
+        // Effectuer la recherche
+        SearchManager.searchBooks(query, searchType).then(response => {
+            if (response.success) {
+                // Mettre à jour le compteur de résultats
+                const resultCount = document.getElementById('result-count');
+                if (resultCount) {
+                    resultCount.textContent = response.count;
+                }
+                
+                // Afficher les résultats
+                SearchManager.displaySearchResults(response.books, 'books-grid');
+            } else {
+                // Afficher une erreur
+                const booksGrid = document.getElementById('books-grid');
+                if (booksGrid) {
+                    booksGrid.innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Erreur de recherche</h3>
+                            <p>${response.error}</p>
+                        </div>
+                    `;
+                }
+            }
         });
     }
+}
 
-    static debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
-    }
-
-    static throttle(func, limit) {
-        let inThrottle;
-        return function() {
-            const args = arguments;
-            const context = this;
-            if (!inThrottle) {
-                func.apply(context, args);
-                inThrottle = true;
-                setTimeout(() => inThrottle = false, limit);
+function initDetailsPage() {
+    // Charger les détails du livre
+    const params = new URLSearchParams(window.location.search);
+    const bookId = params.get('id');
+    
+    if (bookId) {
+        SearchManager.loadBookDetails(bookId).then(response => {
+            if (response.success) {
+                SearchManager.displayBookDetails(response.book);
+                
+                // Gérer l'ajout à la liste de lecture
+                const addButton = document.getElementById('add-to-wishlist-btn');
+                if (addButton) {
+                    addButton.addEventListener('click', async function() {
+                        if (!AuthManager.isLoggedIn()) {
+                            alert('Veuillez vous connecter pour ajouter des livres à votre liste.');
+                            window.location.href = 'login.html';
+                            return;
+                        }
+                        
+                        const result = await WishlistManager.addToWishlist(bookId);
+                        if (result.success) {
+                            this.innerHTML = '<i class="fas fa-check"></i> Ajouté à la liste';
+                            this.classList.remove('btn-primary');
+                            this.classList.add('btn-success');
+                            this.disabled = true;
+                        }
+                    });
+                }
+            } else {
+                // Afficher une erreur
+                const container = document.querySelector('.book-details-container');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Livre non trouvé</h3>
+                            <p>${response.error}</p>
+                            <a href="index.html" class="btn-primary">Retour à l'accueil</a>
+                        </div>
+                    `;
+                }
             }
-        };
+        });
+    }
+}
+
+function initWishlistPage() {
+    // Charger la liste de lecture
+    loadWishlist();
+    
+    // Gérer le bouton "Vider la liste"
+    const clearButton = document.getElementById('clear-wishlist');
+    if (clearButton) {
+        clearButton.addEventListener('click', function() {
+            if (confirm('Êtes-vous sûr de vouloir vider toute votre liste de lecture ?')) {
+                WishlistManager.clearWishlist().then(result => {
+                    if (result.success) {
+                        loadWishlist();
+                    }
+                });
+            }
+        });
+    }
+    
+    async function loadWishlist() {
+        const response = await WishlistManager.getWishlist();
+        if (response.success) {
+            WishlistManager.displayWishlist(response.wishlist, 'wishlist-books');
+        } else {
+            // Afficher une erreur
+            const container = document.getElementById('wishlist-books');
+            if (container) {
+                container.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Erreur de chargement</h3>
+                        <p>${response.error}</p>
+                    </div>
+                `;
+            }
+        }
+    }
+}
+
+function initAuthPages() {
+    // La gestion de l'authentification est déjà faite par auth-manager.js
+    // Ajouter des validations supplémentaires si nécessaire
+    
+    // Gérer l'affichage/masquage du mot de passe
+    const showPasswordBtns = document.querySelectorAll('.show-password');
+    showPasswordBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const passwordInput = this.closest('.input-with-icon').querySelector('input[type="password"], input[type="text"]');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    });
+    
+    // Vérification de la force du mot de passe sur la page d'inscription
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm-password');
+    const strengthBar = document.getElementById('strength-bar');
+    const strengthText = document.getElementById('strength-text');
+    const passwordMatch = document.getElementById('password-match');
+    
+    if (passwordInput && strengthBar && strengthText) {
+        passwordInput.addEventListener('input', function() {
+            checkPasswordStrength(this.value, strengthBar, strengthText);
+            
+            if (confirmPasswordInput && passwordMatch) {
+                checkPasswordMatch(this.value, confirmPasswordInput.value, passwordMatch);
+            }
+        });
+    }
+    
+    if (confirmPasswordInput && passwordMatch) {
+        confirmPasswordInput.addEventListener('input', function() {
+            if (passwordInput) {
+                checkPasswordMatch(passwordInput.value, this.value, passwordMatch);
+            }
+        });
+    }
+}
+
+function initGlobalEvents() {
+    // Gérer l'ajout à la liste de lecture depuis n'importe quelle page
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.add-to-wishlist')) {
+            const button = e.target.closest('.add-to-wishlist');
+            const bookId = button.getAttribute('data-book-id');
+            
+            WishlistManager.addToWishlist(bookId, button);
+        }
+    });
+}
+
+// Fonctions utilitaires
+function checkPasswordStrength(password, strengthBar, strengthText) {
+    let strength = 0;
+    
+    // Longueur minimale
+    if (password.length >= 8) strength += 25;
+    
+    // Contient des minuscules et majuscules
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 25;
+    
+    // Contient des chiffres
+    if (/\d/.test(password)) strength += 25;
+    
+    // Contient des caractères spéciaux
+    if (/[^a-zA-Z0-9]/.test(password)) strength += 25;
+    
+    // Mettre à jour la barre de progression
+    strengthBar.style.width = `${strength}%`;
+    
+    // Mettre à jour le texte
+    if (strength === 0) {
+        strengthBar.style.backgroundColor = '#e74c3c';
+        strengthText.textContent = 'Très faible';
+        strengthText.style.color = '#e74c3c';
+    } else if (strength <= 50) {
+        strengthBar.style.backgroundColor = '#f39c12';
+        strengthText.textContent = 'Faible';
+        strengthText.style.color = '#f39c12';
+    } else if (strength <= 75) {
+        strengthBar.style.backgroundColor = '#3498db';
+        strengthText.textContent = 'Moyen';
+        strengthText.style.color = '#3498db';
+    } else {
+        strengthBar.style.backgroundColor = '#2ecc71';
+        strengthText.textContent = 'Fort';
+        strengthText.style.color = '#2ecc71';
+    }
+}
+
+function checkPasswordMatch(password, confirmPassword, matchElement) {
+    if (password === confirmPassword && password.length > 0) {
+        matchElement.textContent = 'Les mots de passe correspondent.';
+        matchElement.style.color = '#2ecc71';
+    } else if (confirmPassword.length > 0) {
+        matchElement.textContent = 'Les mots de passe ne correspondent pas.';
+        matchElement.style.color = '#e74c3c';
+    } else {
+        matchElement.textContent = '';
     }
 }
