@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Bibliothèque Prestige</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Styles spécifiques pour le dashboard */
+        .dashboard-section {
+            padding: 2rem 0;
+            background: linear-gradient(135deg, #f8f5f0 0%, #e8e5df 100%);
+            min-height: calc(100vh - 80px);
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: var(--light);
+            padding: 3rem 0;
+            margin-bottom: 3rem;
+        }
+
+        .dashboard-header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-welcome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--primary);
+        }
+
+        .user-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-details h1 {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            color: var(--light);
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .user-stat-item {
+            text-align: center;
+        }
+
+        .user-stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .user-stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .card-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-card {
+            padding: 0.5rem 1rem;
+            background: var(--light);
+            color: var(--dark);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-card:hover {
+            background: var(--primary);
+            color: var(--light);
+            border-color: var(--primary);
+        }
+
+        .btn-card.active {
+            background: var(--gold-gradient);
+            color: var(--secondary);
+            border: none;
+        }
+
+        /* Liste de lecture */
+        .reading-list {
+            list-style: none;
+        }
+
+        .reading-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            margin-bottom: 0.75rem;
+            border: 1px solid transparent;
+        }
+
+        .reading-item:hover {
+            background: rgba(201, 169, 110, 0.05);
+            border-color: rgba(201, 169, 110, 0.1);
+            transform: translateX(5px);
+        }
+
+        .book-cover-small {
+            width: 50px;
+            height: 70px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+        }
+
+        .book-info-small {
+            flex: 1;
+        }
+
+        .book-title-small {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+        }
+
+        .book-author-small {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .reading-progress {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .progress-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0% 75%, var(--light-gray) 75% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--dark);
+            position: relative;
+        }
+
+        .progress-circle::before {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .progress-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Statistiques */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--light);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--light-gray);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(201, 169, 110, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-description {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* Objectifs */
+        .goals-list {
+            list-style: none;
+        }
+
+        .goal-item {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .goal-item:last-child {
+            border-bottom: none;
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .goal-title {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .goal-progress {
+            font-size: 0.9rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--gold-gradient);
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+
+        /* Activité récente */
+        .activity-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .activity-timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--light-gray);
+        }
+
+        .activity-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .activity-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .activity-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 4px solid white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-content {
+            font-size: 0.95rem;
+            color: var(--dark);
+        }
+
+        .activity-book {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* Recommandations */
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .recommendation-card {
+            background: var(--light);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .rec-cover {
+            height: 140px;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 2rem;
+        }
+
+        .rec-info {
+            padding: 1rem;
+        }
+
+        .rec-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            height: 2.5em;
+        }
+
+        .rec-author {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* Badges */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .badge-item {
+            text-align: center;
+        }
+
+        .badge-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gold-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+
+        .badge-name {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Graphique simple */
+        .chart-container-small {
+            height: 200px;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-stats {
+                flex-wrap: wrap;
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-welcome {
+                flex-direction: column;
+                gap: 1.5rem;
+                align-items: flex-start;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .recommendations-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Dashboard -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-accent">Mon</span> Dashboard
+                    </div>
+                </a>
+            </div>
+
+            <div class="nav-menu">
+                <ul class="nav-links">
+                    <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i><span>Accueil</span></a></li>
+                    <li><a href="dashboard.html" class="nav-link active premium"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li><a href="books.html" class="nav-link"><i class="fas fa-book"></i><span>Livres</span></a></li>
+                    <li><a href="wishlist.html" class="nav-link"><i class="fas fa-heart"></i><span>Ma Liste</span></a></li>
+                    <li><a href="admin.html" class="nav-link"><i class="fas fa-user-shield"></i><span>Admin</span></a></li>
+                </ul>
+            </div>
+
+            <div class="nav-actions">
+                <div class="user-menu">
+                    <div class="user-avatar">
+                        <img src="https://ui-avatars.com/api/?name=Visiteur&background=c9a96e&color=2c1810&bold=true" alt="Avatar">
+                        <div class="user-badge diamant">
+                            <i class="fas fa-gem"></i>
+                        </div>
+                    </div>
+                    <div class="user-dropdown">
+                        <a href="dashboard.html" class="dropdown-item">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Mon Profil</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Paramètres</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-question-circle"></i>
+                            <span>Aide</span>
+                        </a>
+                        <a href="#" class="dropdown-item logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Déconnexion</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Dashboard -->
+    <header class="dashboard-header">
+        <div class="dashboard-header-content">
+            <div class="dashboard-welcome">
+                <div class="user-info">
+                    <div class="user-avatar-large">
+                        <img src="https://ui-avatars.com/api/?name=Visiteur&background=c9a96e&color=2c1810&bold=true&size=128" alt="Avatar">
+                    </div>
+                    <div class="user-details">
+                        <h1>Bonjour, Visiteur !</h1>
+                        <p>Membre Diamant • Inscrit depuis janvier 2024</p>
+                    </div>
+                </div>
+                <div class="user-stats">
+                    <div class="user-stat-item">
+                        <div class="user-stat-number" id="userBooksRead">42</div>
+                        <div class="user-stat-label">Livres lus</div>
+                    </div>
+                    <div class="user-stat-item">
+                        <div class="user-stat-number" id="userStreak">15</div>
+                        <div class="user-stat-label">Jours de suite</div>
+                    </div>
+                    <div class="user-stat-item">
+                        <div class="user-stat-number" id="userPoints">1250</div>
+                        <div class="user-stat-label">Points</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu Dashboard -->
+    <section class="dashboard-section">
+        <div class="dashboard-container">
+            <div class="dashboard-grid">
+                <!-- Colonne principale -->
+                <div class="dashboard-main">
+                    <!-- Statistiques rapides -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-chart-bar"></i>
+                                Mes Statistiques
+                            </h3>
+                            <div class="card-actions">
+                                <button class="btn-card active">7 jours</button>
+                                <button class="btn-card">30 jours</button>
+                                <button class="btn-card">Cette année</button>
+                            </div>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon-circle">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-number">24h 30m</div>
+                                <div class="stat-description">Temps de lecture</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon-circle">
+                                    <i class="fas fa-book-open"></i>
+                                </div>
+                                <div class="stat-number">12</div>
+                                <div class="stat-description">Livres en cours</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon-circle">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <div class="stat-number">8</div>
+                                <div class="stat-description">Badges obtenus</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon-circle">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="stat-number">94%</div>
+                                <div class="stat-description">Objectifs atteints</div>
+                            </div>
+                        </div>
+                        <div class="chart-container-small">
+                            <canvas id="readingChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Lecture en cours -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-bookmark"></i>
+                                Lecture en cours
+                            </h3>
+                            <button class="btn-card">
+                                <i class="fas fa-plus"></i>
+                                Ajouter
+                            </button>
+                        </div>
+                        <ul class="reading-list" id="currentReading">
+                            <!-- Livres en cours dynamiques -->
+                        </ul>
+                    </div>
+
+                    <!-- Recommandations -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Recommandations personnalisées
+                            </h3>
+                            <button class="btn-card">
+                                <i class="fas fa-sync-alt"></i>
+                                Rafraîchir
+                            </button>
+                        </div>
+                        <div class="recommendations-grid" id="recommendations">
+                            <!-- Recommandations dynamiques -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne latérale -->
+                <div class="dashboard-sidebar">
+                    <!-- Objectifs -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-bullseye"></i>
+                                Mes objectifs
+                            </h3>
+                        </div>
+                        <ul class="goals-list" id="userGoals">
+                            <!-- Objectifs dynamiques -->
+                        </ul>
+                    </div>
+
+                    <!-- Activité récente -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-history"></i>
+                                Activité récente
+                            </h3>
+                        </div>
+                        <div class="activity-timeline" id="recentActivity">
+                            <!-- Activité dynamique -->
+                        </div>
+                    </div>
+
+                    <!-- Badges -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-award"></i>
+                                Mes badges
+                            </h3>
+                        </div>
+                        <div class="badges-grid" id="userBadges">
+                            <!-- Badges dynamiques -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Données du dashboard
+        const dashboardData = {
+            user: {
+                name: "Visiteur",
+                level: "Diamant",
+                joinDate: "Janvier 2024",
+                booksRead: 42,
+                streak: 15,
+                points: 1250,
+                readingTime: "24h 30m",
+                currentBooks: 12,
+                badges: 8,
+                goalsProgress: 94
+            },
+            
+            currentReading: [
+                { title: "L'Étranger", author: "Albert Camus", progress: 75, cover: "📖" },
+                { title: "1984", author: "George Orwell", progress: 30, cover: "📚" },
+                { title: "Le Petit Prince", author: "Antoine de Saint-Exupéry", progress: 100, cover: "👑" },
+                { title: "Cosmos", author: "Carl Sagan", progress: 45, cover: "🌌" }
+            ],
+            
+            goals: [
+                { title: "Lire 50 livres cette année", progress: 84 },
+                { title: "Lire 30 minutes par jour", progress: 95 },
+                { title: "Découvrir 5 nouveaux auteurs", progress: 60 },
+                { title: "Terminer une série complète", progress: 40 }
+            ],
+            
+            recentActivity: [
+                { time: "Aujourd'hui, 10:30", action: "Vous avez ajouté ", book: "Sapiens", end: " à votre liste" },
+                { time: "Hier, 16:45", action: "Vous avez terminé ", book: "Le Petit Prince", end: "" },
+                { time: "Hier, 14:20", action: "Vous avez commencé ", book: "Cosmos", end: "" },
+                { time: "3 jours", action: "Vous avez atteint ", book: "15 jours de lecture", end: " consécutifs" }
+            ],
+            
+            recommendations: [
+                { title: "Une Brève Histoire du Temps", author: "Stephen Hawking", cover: "⏳" },
+                { title: "Les Misérables", author: "Victor Hugo", cover: "🎭" },
+                { title: "Le Nom de la Rose", author: "Umberto Eco", cover: "🌹" },
+                { title: "Fondation", author: "Isaac Asimov", cover: "🚀" }
+            ],
+            
+            badges: [
+                { name: "Lecteur Assidu", icon: "📚" },
+                { name: "Marathonien", icon: "🏃" },
+                { name: "Explorateur", icon: "🧭" },
+                { name: "Collectionneur", icon: "🏆" },
+                { name: "Nuit Blanche", icon: "🌙" },
+                { name: "Débutant", icon: "🌟" }
+            ]
+        };
+
+        function updateUserStats() {
+            document.getElementById('userBooksRead').textContent = dashboardData.user.booksRead;
+            document.getElementById('userStreak').textContent = dashboardData.user.streak;
+            document.getElementById('userPoints').textContent = dashboardData.user.points;
+        }
+
+        function loadCurrentReading() {
+            const container = document.getElementById('currentReading');
+            container.innerHTML = '';
+            
+            dashboardData.currentReading.forEach(book => {
+                const item = document.createElement('li');
+                item.className = 'reading-item';
+                
+                const progressCircle = `
+                    <div class="progress-circle">
+                        <div class="progress-text">${book.progress}%</div>
+                    </div>
+                `;
+                
+                item.innerHTML = `
+                    <div class="book-cover-small">
+                        ${book.cover}
+                    </div>
+                    <div class="book-info-small">
+                        <div class="book-title-small">${book.title}</div>
+                        <div class="book-author-small">${book.author}</div>
+                    </div>
+                    <div class="reading-progress">
+                        ${progressCircle}
+                    </div>
+                `;
+                
+                // Ajuster la progression du cercle
+                const circle = item.querySelector('.progress-circle');
+                circle.style.background = `conic-gradient(var(--primary) 0% ${book.progress}%, var(--light-gray) ${book.progress}% 100%)`;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function loadGoals() {
+            const container = document.getElementById('userGoals');
+            container.innerHTML = '';
+            
+            dashboardData.goals.forEach(goal => {
+                const item = document.createElement('li');
+                item.className = 'goal-item';
+                
+                item.innerHTML = `
+                    <div class="goal-header">
+                        <div class="goal-title">${goal.title}</div>
+                        <div class="goal-progress">${goal.progress}%</div>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: ${goal.progress}%"></div>
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function loadRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            container.innerHTML = '';
+            
+            dashboardData.recentActivity.forEach(activity => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                
+                item.innerHTML = `
+                    <div class="activity-time">${activity.time}</div>
+                    <div class="activity-content">
+                        ${activity.action}
+                        <span class="activity-book">${activity.book}</span>
+                        ${activity.end}
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function loadRecommendations() {
+            const container = document.getElementById('recommendations');
+            container.innerHTML = '';
+            
+            dashboardData.recommendations.forEach(book => {
+                const card = document.createElement('div');
+                card.className = 'recommendation-card';
+                
+                card.innerHTML = `
+                    <div class="rec-cover">
+                        ${book.cover}
+                    </div>
+                    <div class="rec-info">
+                        <div class="rec-title">${book.title}</div>
+                        <div class="rec-author">${book.author}</div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', function() {
+                    alert(`Détails du livre: ${book.title}`);
+                });
+                
+                container.appendChild(card);
+            });
+        }
+
+        function loadBadges() {
+            const container = document.getElementById('userBadges');
+            container.innerHTML = '';
+            
+            dashboardData.badges.forEach(badge => {
+                const item = document.createElement('div');
+                item.className = 'badge-item';
+                
+                item.innerHTML = `
+                    <div class="badge-circle">
+                        ${badge.icon}
+                    </div>
+                    <div class="badge-name">${badge.name}</div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        function initReadingChart() {
+            const ctx = document.getElementById('readingChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+                    datasets: [{
+                        label: 'Minutes de lecture',
+                        data: [45, 60, 30, 75, 90, 120, 45],
+                        borderColor: 'var(--primary)',
+                        backgroundColor: 'rgba(201, 169, 110, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUserStats();
+            loadCurrentReading();
+            loadGoals();
+            loadRecentActivity();
+            loadRecommendations();
+            loadBadges();
+            initReadingChart();
+        });
+    </script>
+</body>
+</html>

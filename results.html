@@ -1,172 +1,961 @@
+<?php require_once 'db_connect.php'; ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="no-js">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Résultats de recherche - Cynel Books</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>Résultats de recherche | Cynel Books</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-</head>
-<body>
-    <nav class="navbar">
-        <div class="container">
-            <a href="index.html" class="logo">
-                <i class="fas fa-book-open"></i>
-                <span>Cynel Books</span>
-            </a>
-            <div class="nav-links">
-                <a href="index.html">Accueil</a>
-                <a href="wishlist.html">Ma Liste</a>
-                <a href="login.html" id="auth-link">Connexion</a>
-                <a href="admin.html" id="admin-link" style="display:none;">Administration</a>
-            </div>
-            <div class="user-info" id="user-info" style="display:none;">
-                <span id="username"></span>
-                <a href="#" id="logout-btn">Déconnexion</a>
-            </div>
-        </div>
-    </nav>
-
-    <main class="container">
-        <div class="page-header">
-            <h1><i class="fas fa-search"></i> Résultats de recherche</h1>
-            <div class="search-again">
-                <form action="results.html" method="get" class="inline-search">
-                    <input type="text" name="query" placeholder="Nouvelle recherche..." required>
-                    <button type="submit" class="btn-primary">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </form>
-            </div>
-        </div>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    
+    <style>
+        .results-page {
+            min-height: 100vh;
+            background: var(--light);
+        }
         
-        <div class="results-info">
-            <p>Nous avons trouvé <span id="result-count">0</span> résultat(s) pour votre recherche.</p>
-        </div>
+        .search-header {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: var(--light);
+            padding: 4rem 0;
+        }
         
-        <div class="books-grid" id="books-grid">
-            <!-- Les livres seront chargés dynamiquement ici -->
-        </div>
+        .search-header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
         
-        <div class="no-results" id="no-results" style="display:none;">
-            <div class="empty-state">
-                <i class="fas fa-search"></i>
-                <h3>Aucun résultat trouvé</h3>
-                <p>Essayez avec d'autres termes de recherche ou explorez notre collection complète.</p>
-                <a href="index.html" class="btn-primary">Retour à l'accueil</a>
-            </div>
-        </div>
-    </main>
-
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-logo">
-                    <i class="fas fa-book-open"></i>
-                    <span>Cynel Books</span>
-                </div>
-                <p>Votre bibliothèque numérique moderne & professionnelle</p>
-                <p class="copyright">&copy; 2025 Cynel Books. Tous droits réservés.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script src="js/script.js"></script>
-    <script>
-        // Charger les résultats de recherche
-        document.addEventListener('DOMContentLoaded', function() {
-            const params = new URLSearchParams(window.location.search);
-            const query = params.get('query');
-            const searchType = params.get('search-type') || 'all';
-            
-            if (query) {
-                document.querySelector('.page-header h1').innerHTML = `<i class="fas fa-search"></i> Résultats pour "${query}"`;
-                loadSearchResults(query, searchType);
+        .search-title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .search-query {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .search-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .search-count {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .results-content {
+            padding: 3rem 0;
+        }
+        
+        .results-filters {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .filters-title {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .filter-group {
+            margin-bottom: 0;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .filter-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            background: white;
+            color: var(--dark);
+            transition: var(--transition);
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .result-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .result-image {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .result-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        
+        .result-card:hover .result-image img {
+            transform: scale(1.05);
+        }
+        
+        .result-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--gold-gradient);
+            color: var(--secondary);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .result-content {
+            padding: 1.5rem;
+        }
+        
+        .result-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(201, 169, 110, 0.1);
+            color: var(--primary);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        
+        .result-title {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            line-height: 1.3;
+        }
+        
+        .result-author {
+            color: var(--gray);
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+        
+        .result-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .result-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .result-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .result-stars {
+            color: var(--accent);
+        }
+        
+        .result-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .result-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        
+        .btn-result {
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-details {
+            background: var(--dark);
+            color: var(--light);
+        }
+        
+        .btn-details:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-wishlist {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-wishlist:hover {
+            background: var(--primary);
+            color: var(--light);
+        }
+        
+        .btn-wishlist.added {
+            background: var(--primary);
+            color: var(--light);
+        }
+        
+        .btn-wishlist.added i {
+            color: #ff6b6b;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 3rem;
+        }
+        
+        .pagination-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius);
+            background: white;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .pagination-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .pagination-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--secondary);
+        }
+        
+        .pagination-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination-btn.disabled:hover {
+            border-color: var(--light-gray);
+            color: var(--dark);
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray);
+        }
+        
+        .no-results-icon {
+            font-size: 4rem;
+            color: var(--light-gray);
+            margin-bottom: 1rem;
+        }
+        
+        .no-results-title {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        .suggestions {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: rgba(201, 169, 110, 0.1);
+            border-radius: var(--radius-lg);
+        }
+        
+        .suggestions-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        .suggestions-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .suggestion-tag {
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--radius);
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .suggestion-tag:hover {
+            background: var(--primary);
+            color: var(--secondary);
+            border-color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .search-title {
+                font-size: 2rem;
             }
-        });
-        
-        function loadSearchResults(query, searchType) {
-            // Simulation de résultats (dans un projet réel, ce serait une requête AJAX vers PHP)
-            const sampleBooks = [
-                {
-                    id: 1,
-                    titre: "L'Étranger",
-                    auteur: "Albert Camus",
-                    description: "Un roman philosophique qui explore l'absurdité de la vie à travers le personnage de Meursault.",
-                    maison_edition: "Gallimard",
-                    nombre_exemplaires: 5,
-                    image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-                },
-                {
-                    id: 2,
-                    titre: "1984",
-                    auteur: "George Orwell",
-                    description: "Un roman dystopique décrivant une société totalitaire sous surveillance constante.",
-                    maison_edition: "Harcourt Brace",
-                    nombre_exemplaires: 3,
-                    image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-                },
-                {
-                    id: 3,
-                    titre: "Le Petit Prince",
-                    auteur: "Antoine de Saint-Exupéry",
-                    description: "Conte poétique et philosophique sous l'apparence d'un livre pour enfants.",
-                    maison_edition: "Gallimard",
-                    nombre_exemplaires: 8,
-                    image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80"
-                }
-            ];
             
-            // Filtrer les livres selon la recherche
-            const filteredBooks = sampleBooks.filter(book => {
-                if (searchType === 'titre') return book.titre.toLowerCase().includes(query.toLowerCase());
-                if (searchType === 'auteur') return book.auteur.toLowerCase().includes(query.toLowerCase());
-                if (searchType === 'maison_edition') return book.maison_edition.toLowerCase().includes(query.toLowerCase());
-                return book.titre.toLowerCase().includes(query.toLowerCase()) || 
-                       book.auteur.toLowerCase().includes(query.toLowerCase()) ||
-                       book.maison_edition.toLowerCase().includes(query.toLowerCase());
-            });
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
             
-            const booksGrid = document.getElementById('books-grid');
-            const resultCount = document.getElementById('result-count');
-            const noResults = document.getElementById('no-results');
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
             
-            if (filteredBooks.length > 0) {
-                resultCount.textContent = filteredBooks.length;
-                booksGrid.innerHTML = '';
-                
-                filteredBooks.forEach(book => {
-                    const bookElement = document.createElement('div');
-                    bookElement.className = 'book-card';
-                    bookElement.innerHTML = `
-                        <div class="book-cover">
-                            <img src="${book.image}" alt="${book.titre}">
+            .search-info {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="no-js results-page">
+    <?php include 'includes/navbar.php'; ?>
+    
+    <main>
+        <header class="search-header">
+            <div class="container">
+                <div class="search-header-content">
+                    <h1 class="search-title">
+                        Résultats pour : "<span class="search-query" id="searchQuery"></span>"
+                    </h1>
+                    <p>Explorez notre collection curatoriale de livres d'exception</p>
+                    
+                    <div class="search-info">
+                        <div class="search-count">
+                            <i class="fas fa-book"></i>
+                            <span id="resultsCount">Chargement...</span> résultats
                         </div>
-                        <div class="book-info">
-                            <h3>${book.titre}</h3>
-                            <p class="book-author">${book.auteur}</p>
-                            <p class="book-publisher">${book.maison_edition}</p>
-                            <div class="book-actions">
-                                <a href="details.html?id=${book.id}" class="btn-primary">
-                                    <i class="fas fa-info-circle"></i> Détails
+                        <div class="search-time">
+                            <i class="fas fa-clock"></i>
+                            <span id="searchTime">0.5</span> secondes
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <section class="results-content">
+            <div class="container">
+                <div class="results-filters">
+                    <h2 class="filters-title">
+                        <i class="fas fa-filter"></i>
+                        <span>Filtres de recherche</span>
+                    </h2>
+                    
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label for="genre-filter">Genre</label>
+                            <select id="genre-filter" class="filter-select">
+                                <option value="">Tous les genres</option>
+                                <option value="Roman">Roman</option>
+                                <option value="Science-Fiction">Science-Fiction</option>
+                                <option value="Poésie">Poésie</option>
+                                <option value="Histoire">Histoire</option>
+                                <option value="Philosophie">Philosophie</option>
+                                <option value="Biographie">Biographie</option>
+                                <option value="Théâtre">Théâtre</option>
+                                <option value="Essai">Essai</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="rating-filter">Note minimale</label>
+                            <select id="rating-filter" class="filter-select">
+                                <option value="">Toutes notes</option>
+                                <option value="4.5">4.5+ étoiles</option>
+                                <option value="4.0">4.0+ étoiles</option>
+                                <option value="3.5">3.5+ étoiles</option>
+                                <option value="3.0">3.0+ étoiles</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="price-filter">Prix maximum</label>
+                            <select id="price-filter" class="filter-select">
+                                <option value="">Tous prix</option>
+                                <option value="20">Moins de 20€</option>
+                                <option value="30">Moins de 30€</option>
+                                <option value="50">Moins de 50€</option>
+                                <option value="100">Moins de 100€</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="sort-filter">Trier par</label>
+                            <select id="sort-filter" class="filter-select">
+                                <option value="pertinence">Pertinence</option>
+                                <option value="nouveaute">Nouveauté</option>
+                                <option value="popularite">Popularité</option>
+                                <option value="prix-croissant">Prix croissant</option>
+                                <option value="prix-decroissant">Prix décroissant</option>
+                                <option value="note">Meilleures notes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="resultsContainer">
+                    <!-- Les résultats seront chargés ici -->
+                    <div class="loading-results">
+                        <div class="spinner"></div>
+                        <p>Recherche en cours...</p>
+                    </div>
+                </div>
+                
+                <div id="paginationContainer" class="pagination">
+                    <!-- La pagination sera générée ici -->
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <?php include 'includes/footer.php'; ?>
+    
+    <script>
+        // Détection JS
+        document.documentElement.classList.remove('no-js');
+        document.documentElement.classList.add('js-enabled');
+        
+        // Gestion des résultats de recherche
+        class SearchResults {
+            constructor() {
+                this.query = this.getQueryParam('query') || '';
+                this.page = parseInt(this.getQueryParam('page')) || 1;
+                this.genre = this.getQueryParam('genre') || '';
+                this.rating = this.getQueryParam('rating') || '';
+                this.price = this.getQueryParam('price') || '';
+                this.sort = this.getQueryParam('sort') || 'pertinence';
+                this.resultsPerPage = 12;
+                
+                this.init();
+            }
+            
+            init() {
+                this.updateSearchQuery();
+                this.setupFilters();
+                this.loadResults();
+            }
+            
+            getQueryParam(name) {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get(name);
+            }
+            
+            updateSearchQuery() {
+                const queryElement = document.getElementById('searchQuery');
+                if (queryElement && this.query) {
+                    queryElement.textContent = this.query;
+                }
+            }
+            
+            setupFilters() {
+                // Remplir les filtres avec les valeurs actuelles
+                if (this.genre) {
+                    document.getElementById('genre-filter').value = this.genre;
+                }
+                if (this.rating) {
+                    document.getElementById('rating-filter').value = this.rating;
+                }
+                if (this.price) {
+                    document.getElementById('price-filter').value = this.price;
+                }
+                if (this.sort) {
+                    document.getElementById('sort-filter').value = this.sort;
+                }
+                
+                // Écouter les changements de filtres
+                document.querySelectorAll('.filter-select').forEach(select => {
+                    select.addEventListener('change', () => this.updateFilters());
+                });
+            }
+            
+            updateFilters() {
+                this.genre = document.getElementById('genre-filter').value;
+                this.rating = document.getElementById('rating-filter').value;
+                this.price = document.getElementById('price-filter').value;
+                this.sort = document.getElementById('sort-filter').value;
+                this.page = 1;
+                
+                this.updateURL();
+                this.loadResults();
+            }
+            
+            updateURL() {
+                const params = new URLSearchParams();
+                
+                if (this.query) params.set('query', this.query);
+                if (this.page > 1) params.set('page', this.page);
+                if (this.genre) params.set('genre', this.genre);
+                if (this.rating) params.set('rating', this.rating);
+                if (this.price) params.set('price', this.price);
+                if (this.sort && this.sort !== 'pertinence') params.set('sort', this.sort);
+                
+                const newURL = `${window.location.pathname}?${params.toString()}`;
+                window.history.replaceState({}, '', newURL);
+            }
+            
+            async loadResults() {
+                const container = document.getElementById('resultsContainer');
+                if (!container) return;
+                
+                // Afficher le loader
+                container.innerHTML = `
+                    <div class="loading-results" style="text-align: center; padding: 4rem;">
+                        <div class="spinner" style="width: 50px; height: 50px; border: 3px solid var(--light-gray); border-top: 3px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem;"></div>
+                        <p>Recherche en cours...</p>
+                    </div>
+                `;
+                
+                try {
+                    const startTime = performance.now();
+                    
+                    // Simuler une requête API (à remplacer par une vraie requête)
+                    const response = await this.fetchResults();
+                    const endTime = performance.now();
+                    
+                    document.getElementById('searchTime').textContent = 
+                        ((endTime - startTime) / 1000).toFixed(2);
+                    
+                    this.displayResults(response);
+                    this.updateResultsCount(response.total);
+                    this.displayPagination(response.total);
+                    
+                } catch (error) {
+                    console.error('Erreur de recherche:', error);
+                    this.displayError();
+                }
+            }
+            
+            async fetchResults() {
+                // Simulation de données
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                // Données fictives pour la démo
+                const mockResults = this.generateMockResults();
+                const filteredResults = this.filterResults(mockResults);
+                const sortedResults = this.sortResults(filteredResults);
+                const paginatedResults = this.paginateResults(sortedResults);
+                
+                return {
+                    results: paginatedResults,
+                    total: filteredResults.length,
+                    page: this.page,
+                    totalPages: Math.ceil(filteredResults.length / this.resultsPerPage)
+                };
+            }
+            
+            generateMockResults() {
+                // Générer des résultats fictifs basés sur la requête
+                const mockBooks = [
+                    {
+                        id: 1,
+                        titre: "L'Art de la Guerre",
+                        auteur: "Sun Tzu",
+                        description: "Traité de stratégie militaire chinois, considéré comme le plus ancien et le plus influent des ouvrages de ce genre.",
+                        genre: "Stratégie",
+                        image_url: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&h=600&fit=crop",
+                        prix: 29.99,
+                        notation: 4.7,
+                        pages: 128,
+                        maison_edition: "Éditions Premium",
+                        featured: true
+                    },
+                    // Ajouter plus de livres fictifs selon la requête
+                ];
+                
+                // Filtrer par requête si présente
+                if (!this.query) return mockBooks;
+                
+                const query = this.query.toLowerCase();
+                return mockBooks.filter(book => 
+                    book.titre.toLowerCase().includes(query) ||
+                    book.auteur.toLowerCase().includes(query) ||
+                    book.description.toLowerCase().includes(query) ||
+                    book.genre.toLowerCase().includes(query)
+                );
+            }
+            
+            filterResults(results) {
+                return results.filter(book => {
+                    if (this.genre && book.genre !== this.genre) return false;
+                    if (this.rating && book.notation < parseFloat(this.rating)) return false;
+                    if (this.price && book.prix > parseFloat(this.price)) return false;
+                    return true;
+                });
+            }
+            
+            sortResults(results) {
+                switch (this.sort) {
+                    case 'nouveaute':
+                        return [...results].sort((a, b) => b.id - a.id);
+                    case 'popularite':
+                        return [...results].sort((a, b) => b.notation - a.notation);
+                    case 'prix-croissant':
+                        return [...results].sort((a, b) => a.prix - b.prix);
+                    case 'prix-decroissant':
+                        return [...results].sort((a, b) => b.prix - a.prix);
+                    case 'note':
+                        return [...results].sort((a, b) => b.notation - a.notation);
+                    default:
+                        return results;
+                }
+            }
+            
+            paginateResults(results) {
+                const start = (this.page - 1) * this.resultsPerPage;
+                const end = start + this.resultsPerPage;
+                return results.slice(start, end);
+            }
+            
+            displayResults(data) {
+                const container = document.getElementById('resultsContainer');
+                
+                if (data.total === 0) {
+                    container.innerHTML = this.getNoResultsHTML();
+                    return;
+                }
+                
+                let html = `
+                    <div class="results-info">
+                        <p style="margin-bottom: 2rem; color: var(--gray);">
+                            Affichage de ${data.results.length} livres sur ${data.total}
+                        </p>
+                    </div>
+                    <div class="results-grid">
+                `;
+                
+                data.results.forEach(book => {
+                    html += this.getBookHTML(book);
+                });
+                
+                html += '</div>';
+                container.innerHTML = html;
+                
+                // Ajouter les événements pour les boutons "Ajouter à la liste"
+                this.setupWishlistButtons();
+            }
+            
+            getBookHTML(book) {
+                const isInWishlist = this.checkWishlist(book.id);
+                
+                return `
+                    <div class="result-card" data-book-id="${book.id}">
+                        ${book.featured ? '<div class="result-badge">Vedette</div>' : ''}
+                        <div class="result-image">
+                            <img src="${book.image_url}" alt="${book.titre}" loading="lazy">
+                        </div>
+                        <div class="result-content">
+                            <span class="result-category">${book.genre}</span>
+                            <h3 class="result-title">${book.titre}</h3>
+                            <p class="result-author">${book.auteur}</p>
+                            <p class="result-description">${book.description.substring(0, 150)}...</p>
+                            
+                            <div class="result-meta">
+                                <div class="result-rating">
+                                    <div class="result-stars">
+                                        ${this.generateStarsHTML(book.notation)}
+                                    </div>
+                                    <span>${book.notation.toFixed(1)}</span>
+                                </div>
+                                <div class="result-price">${book.prix.toFixed(2)} €</div>
+                            </div>
+                            
+                            <div class="result-actions">
+                                <a href="details.html?id=${book.id}" class="btn-result btn-details">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span>Détails</span>
                                 </a>
-                                <button class="btn-secondary add-to-wishlist" data-book-id="${book.id}">
-                                    <i class="fas fa-plus"></i> Liste
+                                <button class="btn-result btn-wishlist ${isInWishlist ? 'added' : ''}" 
+                                        data-book-id="${book.id}"
+                                        onclick="toggleWishlist(${book.id}, this)">
+                                    <i class="fas fa-heart"></i>
+                                    <span>${isInWishlist ? 'Retirer' : 'Ajouter'}</span>
                                 </button>
                             </div>
                         </div>
-                    `;
-                    booksGrid.appendChild(bookElement);
-                });
+                    </div>
+                `;
+            }
+            
+            generateStarsHTML(rating) {
+                const fullStars = Math.floor(rating);
+                const halfStar = (rating - fullStars) >= 0.5;
+                const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
                 
-                noResults.style.display = 'none';
-                booksGrid.style.display = 'grid';
-            } else {
-                booksGrid.style.display = 'none';
-                noResults.style.display = 'block';
+                let stars = '';
+                
+                for (let i = 0; i < fullStars; i++) {
+                    stars += '<i class="fas fa-star"></i>';
+                }
+                
+                if (halfStar) {
+                    stars += '<i class="fas fa-star-half-alt"></i>';
+                }
+                
+                for (let i = 0; i < emptyStars; i++) {
+                    stars += '<i class="far fa-star"></i>';
+                }
+                
+                return stars;
+            }
+            
+            getNoResultsHTML() {
+                const suggestions = [
+                    'Vérifiez l\'orthographe',
+                    'Essayez des mots-clés plus génériques',
+                    'Recherchez par nom d\'auteur',
+                    'Parcourez les catégories'
+                ];
+                
+                return `
+                    <div class="no-results">
+                        <div class="no-results-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h2 class="no-results-title">Aucun résultat trouvé</h2>
+                        <p>Nous n'avons trouvé aucun livre correspondant à votre recherche.</p>
+                        
+                        <div class="suggestions">
+                            <h3 class="suggestions-title">Suggestions :</h3>
+                            <ul class="suggestions-list">
+                                ${suggestions.map(suggestion => `
+                                    <li><a href="#" class="suggestion-tag">${suggestion}</a></li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        
+                        <a href="recherche.php" class="btn btn-primary" style="margin-top: 2rem;">
+                            <i class="fas fa-redo"></i> Nouvelle recherche
+                        </a>
+                    </div>
+                `;
+            }
+            
+            displayError() {
+                const container = document.getElementById('resultsContainer');
+                container.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h2 class="no-results-title">Erreur de recherche</h2>
+                        <p>Une erreur s'est produite lors de la recherche. Veuillez réessayer.</p>
+                        <button onclick="location.reload()" class="btn btn-primary" style="margin-top: 2rem;">
+                            <i class="fas fa-redo"></i> Réessayer
+                        </button>
+                    </div>
+                `;
+            }
+            
+            updateResultsCount(total) {
+                const countElement = document.getElementById('resultsCount');
+                if (countElement) {
+                    countElement.textContent = total.toLocaleString('fr-FR');
+                }
+            }
+            
+            displayPagination(total) {
+                const totalPages = Math.ceil(total / this.resultsPerPage);
+                if (totalPages <= 1) {
+                    document.getElementById('paginationContainer').innerHTML = '';
+                    return;
+                }
+                
+                let html = '';
+                
+                // Bouton précédent
+                html += `
+                    <button class="pagination-btn ${this.page === 1 ? 'disabled' : ''}" 
+                            ${this.page === 1 ? 'disabled' : ''}
+                            onclick="searchResults.goToPage(${this.page - 1})">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                `;
+                
+                // Pages
+                const maxVisible = 5;
+                let startPage = Math.max(1, this.page - Math.floor(maxVisible / 2));
+                let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+                
+                if (endPage - startPage + 1 < maxVisible) {
+                    startPage = Math.max(1, endPage - maxVisible + 1);
+                }
+                
+                for (let i = startPage; i <= endPage; i++) {
+                    html += `
+                        <button class="pagination-btn ${i === this.page ? 'active' : ''}" 
+                                onclick="searchResults.goToPage(${i})">
+                            ${i}
+                        </button>
+                    `;
+                }
+                
+                // Bouton suivant
+                html += `
+                    <button class="pagination-btn ${this.page === totalPages ? 'disabled' : ''}" 
+                            ${this.page === totalPages ? 'disabled' : ''}
+                            onclick="searchResults.goToPage(${this.page + 1})">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                `;
+                
+                document.getElementById('paginationContainer').innerHTML = html;
+            }
+            
+            goToPage(page) {
+                if (page < 1 || page > Math.ceil(this.total / this.resultsPerPage)) return;
+                this.page = page;
+                this.updateURL();
+                this.loadResults();
+                
+                // Scroll vers le haut des résultats
+                document.querySelector('.results-content').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            }
+            
+            checkWishlist(bookId) {
+                // Vérifier dans le localStorage si le livre est dans la wishlist
+                const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+                return wishlist.includes(bookId);
+            }
+            
+            setupWishlistButtons() {
+                // Les événements sont gérés par la fonction globale toggleWishlist
             }
         }
+        
+        // Fonction globale pour gérer la wishlist
+        window.toggleWishlist = function(bookId, button) {
+            const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            const isInWishlist = wishlist.includes(bookId);
+            
+            if (isInWishlist) {
+                // Retirer de la wishlist
+                const index = wishlist.indexOf(bookId);
+                wishlist.splice(index, 1);
+                button.classList.remove('added');
+                button.innerHTML = '<i class="fas fa-heart"></i><span>Ajouter</span>';
+            } else {
+                // Ajouter à la wishlist
+                wishlist.push(bookId);
+                button.classList.add('added');
+                button.innerHTML = '<i class="fas fa-heart"></i><span>Retirer</span>';
+            }
+            
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            
+            // Animation
+            button.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 300);
+        };
+        
+        // Initialiser la recherche
+        let searchResults;
+        document.addEventListener('DOMContentLoaded', () => {
+            searchResults = new SearchResults();
+        });
+        
+        // CSS pour l'animation du spinner
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
     </script>
 </body>
 </html>

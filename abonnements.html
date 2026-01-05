@@ -1,0 +1,857 @@
+<?php require_once 'db_connect.php'; ?>
+<!DOCTYPE html>
+<html lang="fr" class="no-js">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abonnements Premium | Cynel Books</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+    
+    <style>
+        .subscription-page {
+            min-height: 100vh;
+            background: var(--light);
+        }
+        
+        .subscription-hero {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: var(--light);
+            padding: 6rem 0 8rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .subscription-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1551029506-0807df4e2031?w=1920&q=80') center/cover;
+            opacity: 0.1;
+        }
+        
+        .subscription-hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .subscription-hero-title {
+            font-family: var(--font-heading);
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .subscription-hero-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .subscription-hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--gold-gradient);
+            color: var(--secondary);
+            border-radius: 50px;
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+        
+        .subscription-content {
+            padding: 4rem 0;
+        }
+        
+        .comparison-table {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 4rem;
+        }
+        
+        .table-header {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: var(--light);
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .table-header h2 {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .comparison {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .comparison thead th {
+            padding: 1.5rem;
+            text-align: center;
+            background: var(--light);
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        .plan-name {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .plan-period {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .comparison tbody td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--light-gray);
+            text-align: center;
+        }
+        
+        .feature-name {
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            padding-left: 2rem;
+        }
+        
+        .feature-check {
+            color: #27ae60;
+            font-size: 1.2rem;
+        }
+        
+        .feature-cross {
+            color: #e74c3c;
+            font-size: 1.2rem;
+        }
+        
+        .feature-limited {
+            color: #f39c12;
+            font-weight: 600;
+        }
+        
+        .plan-recommended {
+            position: relative;
+        }
+        
+        .recommended-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gold-gradient);
+            color: var(--secondary);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .plan-actions {
+            padding: 2rem 1.5rem;
+            background: var(--light);
+        }
+        
+        .btn-plan-select {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+        
+        .btn-plan-basic {
+            background: var(--dark);
+            color: var(--light);
+        }
+        
+        .btn-plan-basic:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-plan-recommended {
+            background: var(--gold-gradient);
+            color: var(--secondary);
+        }
+        
+        .btn-plan-recommended:hover {
+            background: linear-gradient(135deg, #d4af37 0%, #c9a96e 100%);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-plan-premium {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-plan-premium:hover {
+            background: var(--primary);
+            color: var(--light);
+            transform: translateY(-2px);
+        }
+        
+        .faq-section {
+            margin-top: 4rem;
+            padding-top: 4rem;
+            border-top: 2px solid var(--light-gray);
+        }
+        
+        .faq-title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--dark);
+        }
+        
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .faq-item {
+            background: white;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .faq-question {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .faq-question:hover {
+            background: var(--light);
+        }
+        
+        .faq-question.active {
+            background: var(--light);
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .faq-icon {
+            transition: transform 0.3s ease;
+            color: var(--primary);
+        }
+        
+        .faq-question.active .faq-icon {
+            transform: rotate(180deg);
+        }
+        
+        .faq-answer {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+        }
+        
+        .faq-answer.active {
+            padding: 1.5rem;
+            max-height: 500px;
+        }
+        
+        .faq-answer p {
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .faq-answer p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .testimonials-section {
+            margin-top: 6rem;
+            padding: 4rem 0;
+            background: linear-gradient(135deg, #f8f5f0 0%, #e8e5df 100%);
+        }
+        
+        .testimonials-title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--dark);
+        }
+        
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .testimonial-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .testimonial-quote {
+            font-size: 3rem;
+            color: var(--primary);
+            opacity: 0.2;
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+        }
+        
+        .testimonial-content {
+            margin-bottom: 1.5rem;
+            font-style: italic;
+            color: var(--dark);
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+        }
+        
+        .author-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .author-info h4 {
+            margin-bottom: 0.25rem;
+            color: var(--dark);
+        }
+        
+        .author-plan {
+            font-size: 0.9rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .cta-section {
+            padding: 6rem 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: var(--light);
+        }
+        
+        .cta-title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .cta-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-cta {
+            padding: 1rem 2.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .btn-cta-primary {
+            background: var(--gold-gradient);
+            color: var(--secondary);
+        }
+        
+        .btn-cta-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-cta-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-cta-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .subscription-hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .subscription-hero {
+                padding: 4rem 0 6rem;
+            }
+            
+            .plan-recommended {
+                margin-top: 2rem;
+            }
+            
+            .recommended-badge {
+                position: static;
+                transform: none;
+                margin-bottom: 1rem;
+                display: inline-block;
+            }
+            
+            .cta-title {
+                font-size: 2rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn-cta {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .subscription-hero-title {
+                font-size: 2rem;
+            }
+            
+            .faq-title,
+            .testimonials-title,
+            .cta-title {
+                font-size: 1.8rem;
+            }
+            
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="no-js subscription-page">
+    <?php include 'includes/navbar.php'; ?>
+    
+    <main>
+        <section class="subscription-hero">
+            <div class="container">
+                <div class="subscription-hero-content">
+                    <div class="subscription-hero-badge">
+                        <i class="fas fa-crown"></i>
+                        <span>ÉDITION PREMIUM</span>
+                    </div>
+                    
+                    <h1 class="subscription-hero-title">Abonnements Cynel Books</h1>
+                    <p class="subscription-hero-subtitle">
+                        Accédez à une bibliothèque d'exception avec nos abonnements premium. 
+                        Choisissez le niveau d'accès qui correspond à votre passion littéraire.
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="subscription-content">
+            <div class="container">
+                <!-- Tableau de comparaison -->
+                <div class="comparison-table">
+                    <div class="table-header">
+                        <h2>Comparez nos offres</h2>
+                        <p>Tous nos abonnements incluent l'accès à notre collection de base</p>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="comparison">
+                            <thead>
+                                <tr>
+                                    <th style="width: 25%;"></th>
+                                    <th style="width: 25%;">
+                                        <div class="plan-name">Argent</div>
+                                        <div class="plan-price">19,99€</div>
+                                        <div class="plan-period">par mois</div>
+                                    </th>
+                                    <th style="width: 25%;" class="plan-recommended">
+                                        <div class="recommended-badge">Le plus populaire</div>
+                                        <div class="plan-name">Or</div>
+                                        <div class="plan-price">39,99€</div>
+                                        <div class="plan-period">par mois</div>
+                                    </th>
+                                    <th style="width: 25%;">
+                                        <div class="plan-name">Diamant</div>
+                                        <div class="plan-price">79,99€</div>
+                                        <div class="plan-period">par mois</div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Accès aux livres -->
+                                <tr>
+                                    <td class="feature-name">Livres disponibles</td>
+                                    <td>5,000+ titres</td>
+                                    <td>10,000+ titres</td>
+                                    <td>Collection complète</td>
+                                </tr>
+                                
+                                <!-- Emprunts simultanés -->
+                                <tr>
+                                    <td class="feature-name">Emprunts simultanés</td>
+                                    <td>3 livres</td>
+                                    <td>8 livres</td>
+                                    <td>15 livres</td>
+                                </tr>
+                                
+                                <!-- Éditions spéciales -->
+                                <tr>
+                                    <td class="feature-name">Éditions annotées</td>
+                                    <td class="feature-cross"><i class="fas fa-times"></i></td>
+                                    <td class="feature-check"><i class="fas fa-check"></i></td>
+                                    <td class="feature-check"><i class="fas fa-check"></i></td>
+                                </tr>
+                                
+                                <!-- Livres rares -->
+                                <tr>
+                                    <td class="feature-name">Accès aux éditions rares</td>
+                                    <td class="feature-cross"><i class="fas fa-times"></i></td>
+                                    <td class="feature-check"><i class="fas fa-check"></i></td>
+                                    <td class="feature-check"><i class="fas fa-check"></i></td>
+                                </tr>
+                                
+                                <!-- Livres dédicacés -->
+                                <tr>
+                                    <td class="feature-name">Livres dédicacés</td>
+                                    <td class="feature-cross"><i class="fas fa-times"></i></td>
+                                    <td class="feature-cross"><i class="fas fa-times"></i></td>
+                                    <td class="feature-check"><i class="fas fa-check"></i></td>
+                                </tr>
+                                
+                                <!-- Rencontres auteurs -->
+                                <tr>
+                                    <td class="feature-name">Rencontres avec auteurs</td>
+                                    <td class="feature-cross"><i class="fas fa-times"></i></td>
+                                    <td class="feature-limited">Événements sélectionnés</td>
+                                    <td class="feature-check">Rencontres VIP</td>
+                                </tr>
+                                
+                                <!-- Support prioritaire -->
+                                <tr>
+                                    <td class="feature-name">Support client</td>
+                                    <td>Standard (48h)</td>
+                                    <td>Prioritaire (24h)</td>
+                                    <td>VIP (4h)</td>
+                                </tr>
+                                
+                                <!-- Club de lecture -->
+                                <tr>
+                                    <td class="feature-name">Club de lecture</td>
+                                    <td class="feature-check"><i class="fas fa-check"></i></td>
+                                    <td class="feature-check"><i class="fas fa-check"></i></td>
+                                    <td class="feature-check">Club VIP</td>
+                                </tr>
+                                
+                                <!-- Recommandations -->
+                                <tr>
+                                    <td class="feature-name">Recommandations personnalisées</td>
+                                    <td class="feature-check">Basiques</td>
+                                    <td class="feature-check">Avancées</td>
+                                    <td class="feature-check">Expertes</td>
+                                </tr>
+                                
+                                <!-- Téléchargements -->
+                                <tr>
+                                    <td class="feature-name">Téléchargements hors ligne</td>
+                                    <td>10 livres/mois</td>
+                                    <td>30 livres/mois</td>
+                                    <td>Illimités</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td></td>
+                                    <td class="plan-actions">
+                                        <button class="btn-plan-select btn-plan-basic" onclick="window.location.href='register.html?plan=argent'">
+                                            <i class="fas fa-check"></i>
+                                            <span>Choisir Argent</span>
+                                        </button>
+                                    </td>
+                                    <td class="plan-actions">
+                                        <button class="btn-plan-select btn-plan-recommended" onclick="window.location.href='register.html?plan=or'">
+                                            <i class="fas fa-crown"></i>
+                                            <span>Choisir Or</span>
+                                        </button>
+                                    </td>
+                                    <td class="plan-actions">
+                                        <button class="btn-plan-select btn-plan-premium" onclick="window.location.href='register.html?plan=diamant'">
+                                            <i class="fas fa-gem"></i>
+                                            <span>Choisir Diamant</span>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- FAQ -->
+                <div class="faq-section">
+                    <h2 class="faq-title">Questions Fréquentes</h2>
+                    
+                    <div class="faq-container">
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <span>Puis-je changer d'abonnement ?</span>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Oui, vous pouvez changer d'abonnement à tout moment. La différence de prix sera calculée au prorata et votre nouvel abonnement prendra effet immédiatement.</p>
+                                <p>Pour passer à un abonnement supérieur, les fonctionnalités supplémentaires sont accessibles immédiatement. Pour un abaissement d'abonnement, le changement prend effet à la fin de votre période de facturation actuelle.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <span>Y a-t-il un engagement ?</span>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Non, tous nos abonnements sont sans engagement. Vous pouvez résilier à tout moment sans frais supplémentaires. L'accès à votre abonnement sera maintenu jusqu'à la fin de la période de facturation en cours.</p>
+                                <p>Nous proposons également des tarifs préférentiels pour les abonnements annuels, avec une économie de 2 mois gratuits.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <span>Comment fonctionnent les emprunts ?</span>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Vous pouvez emprunter jusqu'au nombre maximum de livres simultanés autorisés par votre abonnement. La durée d'emprunt standard est de 21 jours, renouvelable automatiquement si le livre n'est pas réservé par un autre lecteur.</p>
+                                <p>Les livres empruntés sont accessibles en ligne via notre lecteur web ou peuvent être téléchargés pour une lecture hors ligne sur nos applications mobiles (iOS et Android).</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <span>Les livres sont-ils disponibles dans toutes les langues ?</span>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Notre collection principale est en français, mais nous proposons également une sélection croissante de livres en langues originales (anglais, espagnol, allemand, italien) avec possibilité d'afficher des traductions parallèles.</p>
+                                <p>Les abonnements Or et Diamant incluent l'accès à notre collection multilingue complète.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <span>Comment fonctionnent les rencontres avec auteurs ?</span>
+                                <i class="fas fa-chevron-down faq-icon"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Nous organisons régulièrement des rencontres virtuelles et en présentiel avec des auteurs de notre collection. Ces événements sont accessibles selon votre abonnement :</p>
+                                <ul style="color: var(--gray); margin-left: 1.5rem; margin-top: 0.5rem;">
+                                    <li><strong>Argent :</strong> Accès aux rediffusions</li>
+                                    <li><strong>Or :</strong> Accès aux événements sélectionnés en direct</li>
+                                    <li><strong>Diamant :</strong> Rencontres VIP et sessions privées</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Témoignages -->
+                <div class="testimonials-section">
+                    <div class="container">
+                        <h2 class="testimonials-title">Ce que disent nos membres</h2>
+                        
+                        <div class="testimonials-grid">
+                            <div class="testimonial-card">
+                                <div class="testimonial-quote">"</div>
+                                <div class="testimonial-content">
+                                    En tant qu'amateur de littérature classique, Cynel Books a révolutionné ma façon de lire. Les éditions annotées sont exceptionnelles.
+                                </div>
+                                <div class="testimonial-author">
+                                    <div class="author-avatar">
+                                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alexandre" alt="Alexandre">
+                                    </div>
+                                    <div class="author-info">
+                                        <h4>Alexandre Dubois</h4>
+                                        <div class="author-plan">Abonnement Or</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="testimonial-card">
+                                <div class="testimonial-quote">"</div>
+                                <div class="testimonial-content">
+                                    Les rencontres VIP avec les auteurs sont une expérience unique. J'ai pu échanger avec mon écrivain préféré lors d'une session privée.
+                                </div>
+                                <div class="testimonial-author">
+                                    <div class="author-avatar">
+                                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sophie" alt="Sophie">
+                                    </div>
+                                    <div class="author-info">
+                                        <h4>Sophie Martin</h4>
+                                        <div class="author-plan">Abonnement Diamant</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="testimonial-card">
+                                <div class="testimonial-quote">"</div>
+                                <div class="testimonial-content">
+                                    Parfait pour découvrir de nouveaux auteurs. Les recommandations personnalisées sont incroyablement pertinentes.
+                                </div>
+                                <div class="testimonial-author">
+                                    <div class="author-avatar">
+                                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Thomas" alt="Thomas">
+                                    </div>
+                                    <div class="author-info">
+                                        <h4>Thomas Leroy</h4>
+                                        <div class="author-plan">Abonnement Argent</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CTA -->
+                <div class="cta-section">
+                    <div class="container">
+                        <h2 class="cta-title">Prêt à commencer votre voyage littéraire ?</h2>
+                        <p class="cta-subtitle">
+                            Rejoignez plus de 50,000 lecteurs satisfaits et accédez à la plus belle collection de livres d'exception.
+                        </p>
+                        
+                        <div class="cta-buttons">
+                            <a href="register.html?plan=or" class="btn-cta btn-cta-primary">
+                                <i class="fas fa-crown"></i>
+                                <span>Commencer l'essai gratuit</span>
+                            </a>
+                            <a href="recherche.php" class="btn-cta btn-cta-secondary">
+                                <i class="fas fa-book-open"></i>
+                                <span>Explorer la collection</span>
+                            </a>
+                        </div>
+                        
+                        <p style="margin-top: 2rem; color: rgba(255, 255, 255, 0.6); font-size: 0.9rem;">
+                            Essai gratuit de 14 jours • Sans engagement • Annulation à tout moment
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <?php include 'includes/footer.php'; ?>
+    
+    <script>
+        // Détection JS
+        document.documentElement.classList.remove('no-js');
+        document.documentElement.classList.add('js-enabled');
+        
+        // FAQ toggle
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', function() {
+                const answer = this.nextElementSibling;
+                const icon = this.querySelector('.faq-icon');
+                
+                // Fermer toutes les autres FAQ
+                document.querySelectorAll('.faq-answer').forEach(otherAnswer => {
+                    if (otherAnswer !== answer && otherAnswer.classList.contains('active')) {
+                        otherAnswer.classList.remove('active');
+                        otherAnswer.previousElementSibling.classList.remove('active');
+                        otherAnswer.previousElementSibling.querySelector('.faq-icon').style.transform = 'rotate(0deg)';
+                    }
+                });
+                
+                // Toggle la FAQ actuelle
+                this.classList.toggle('active');
+                answer.classList.toggle('active');
+                
+                if (this.classList.contains('active')) {
+                    icon.style.transform = 'rotate(180deg)';
+                } else {
+                    icon.style.transform = 'rotate(0deg)';
+                }
+            });
+        });
+        
+        // Animation des cartes de témoignages
+        document.querySelectorAll('.testimonial-card').forEach((card, index) => {
+            card.style.opacity =
