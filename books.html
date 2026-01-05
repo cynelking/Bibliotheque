@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collection de Livres | Bibliothèque Prestige</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/jpg" href="photo_5807773692870724569_y.jpg">
+    <style>
+        /* Styles spécifiques pour la page des livres */
+        .books-header {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary) 100%);
+            color: var(--light);
+            padding: 6rem 0 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .books-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1920&q=80') center/cover;
+            opacity: 0.1;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        
+        .books-title {
+            font-family: var(--font-heading);
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            color: var(--light);
+        }
+        
+        .books-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        .search-bar {
+            max-width: 600px;
+            margin: 2rem auto 0;
+        }
+        
+        .search-input-group {
+            display: flex;
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            font-size: 1rem;
+            font-family: var(--font-body);
+        }
+        
+        .search-input:focus {
+            outline: none;
+        }
+        
+        .search-btn {
+            background: var(--primary);
+            color: var(--secondary);
+            border: none;
+            padding: 0 2rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .search-btn:hover {
+            background: var(--accent);
+        }
+        
+        .books-section {
+            padding: 4rem 0;
+            background: var(--light);
+        }
+        
+        .books-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .books-stats {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .filters-container {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            position: relative;
+        }
+        
+        .filter-select {
+            padding: 0.75rem 2rem 0.75rem 1rem;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius);
+            background: white;
+            color: var(--dark);
+            font-size: 0.9rem;
+            cursor: pointer;
+            min-width: 150px;
+            appearance: none;
+        }
+        
+        .filter-group i {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            pointer-events: none;
+        }
+        
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .book-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .book-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 2;
+        }
+        
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .badge-new {
+            background: var(--accent);
+            color: var(--light);
+        }
+        
+        .badge-popular {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .badge-premium {
+            background: var(--gold-gradient);
+            color: var(--secondary);
+        }
+        
+        .wishlist-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--primary);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            z-index: 2;
+        }
+        
+        .wishlist-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .wishlist-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .book-image {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .book-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        
+        .book-card:hover .book-image img {
+            transform: scale(1.05);
+        }
+        
+        .book-info {
+            padding: 1.5rem;
+        }
+        
+        .book-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(201, 169, 110, 0.1);
+            color: var(--primary);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        
+        .book-title {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            line-height: 1.3;
+        }
+        
+        .book-author {
+            color: var(--gray);
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+        
+        .book-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .book-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .book-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .book-stars {
+            color: var(--accent);
+        }
+        
+        .book-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .book-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        
+        .btn-book {
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        
+        .btn-details {
+            background: var(--dark);
+            color: var(--light);
+        }
+        
+        .btn-details:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-read {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-read:hover {
+            background: var(--primary);
+            color: var(--light);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 3rem;
+        }
+        
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--radius);
+            background: white;
+            color: var(--dark);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .page-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .page-btn.active {
+            background: var(--primary);
+            color: var(--light);
+            border-color: var(--primary);
+        }
+        
+        .page-ellipsis {
+            color: var(--gray);
+        }
+        
+        .categories-section {
+            background: rgba(201, 169, 110, 0.05);
+            padding: 4rem 0;
+        }
+        
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .category-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .category-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .category-title {
+            font-family: var(--font-heading);
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .category-count {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray);
+        }
+        
+        .loading-spinner i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray);
+        }
+        
+        .no-results-icon {
+            font-size: 4rem;
+            color: var(--light-gray);
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .books-title {
+                font-size: 2.5rem;
+            }
+            
+            .books-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filters-container {
+                justify-content: center;
+            }
+            
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .book-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="preloader-logo">
+                <i class="fas fa-book-open fa-4x" style="color: var(--primary);"></i>
+            </div>
+            <div class="preloader-text">
+                <h1 class="preloader-title">Bibliothèque Prestige</h1>
+                <p class="preloader-subtitle">Chargement...</p>
+            </div>
+            <div class="preloader-progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-accent">Bibliothèque</span> Prestige
+                    </div>
+                </a>
+            </div>
+
+            <div class="nav-menu" id="navMenu">
+                <ul class="nav-links">
+                    <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i><span>Accueil</span></a></li>
+                    <li><a href="books.html" class="nav-link active"><i class="fas fa-book"></i><span>Livres</span></a></li>
+                    <li><a href="wishlist.php" class="nav-link"><i class="fas fa-heart"></i><span>Ma Liste</span></a></li>
+                    <li><a href="dashboard.html" class="nav-link premium"><i class="fas fa-crown"></i><span>Dashboard</span></a></li>
+                    <li><a href="admin.html" class="nav-link"><i class="fas fa-user-shield"></i><span>Admin</span></a></li>
+                </ul>
+            </div>
+
+            <div class="nav-actions">
+                <button class="search-toggle" id="searchToggle">
+                    <i class="fas fa-search"></i>
+                </button>
+                <div class="user-menu">
+                    <div class="user-avatar" id="userAvatar">
+                        <img src="https://ui-avatars.com/api/?name=Visiteur&background=c9a96e&color=2c1810&bold=true" alt="Avatar">
+                        <div class="user-badge diamant">
+                            <i class="fas fa-gem"></i>
+                        </div>
+                    </div>
+                    <div class="user-dropdown">
+                        <a href="login.html" class="dropdown-item">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Connexion</span>
+                        </a>
+                        <a href="register.html" class="dropdown-item">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Inscription</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="dashboard.html" class="dropdown-item">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="login.html" class="dropdown-item logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Déconnexion</span>
+                        </a>
+                    </div>
+                </div>
+                <button class="nav-toggle" id="navToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="books-header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="books-title">Notre Collection</h1>
+                <p class="books-subtitle">
+                    Découvrez plus de 50,000 livres sélectionnés avec soin pour votre plaisir de lecture
+                </p>
+                
+                <div class="search-bar">
+                    <div class="search-input-group">
+                        <input type="text" class="search-input" id="globalSearch" placeholder="Rechercher un livre, auteur ou genre...">
+                        <button class="search-btn" id="searchButton">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="books-section">
+        <div class="container">
+            <!-- Controls -->
+            <div class="books-controls">
+                <div class="books-stats">
+                    Affichage de <span id="booksShown">12</span> livres sur <span id="booksTotal">50,000</span>
+                </div>
+                
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <select class="filter-select" id="genreFilter">
+                            <option value="">Tous les genres</option>
+                            <option value="fiction">Fiction</option>
+                            <option value="roman">Roman</option>
+                            <option value="science-fiction">Science-Fiction</option>
+                            <option value="fantasy">Fantasy</option>
+                            <option value="policier">Policier</option>
+                            <option value="histoire">Histoire</option>
+                            <option value="biographie">Biographie</option>
+                            <option value="philosophie">Philosophie</option>
+                            <option value="science">Science</option>
+                        </select>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <select class="filter-select" id="sortFilter">
+                            <option value="recent">Plus récents</option>
+                            <option value="popular">Plus populaires</option>
+                            <option value="rating">Meilleures notes</option>
+                            <option value="title-asc">Titre (A-Z)</option>
+                            <option value="title-desc">Titre (Z-A)</option>
+                        </select>
+                        <i class="fas fa-sort"></i>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <select class="filter-select" id="languageFilter">
+                            <option value="">Toutes les langues</option>
+                            <option value="fr">Français</option>
+                            <option value="en">Anglais</option>
+                            <option value="es">Espagnol</option>
+                            <option value="de">Allemand</option>
+                        </select>
+                        <i class="fas fa-globe"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <i class="fas fa-spinner"></i>
+                <p>Chargement des livres...</p>
+            </div>
+            
+            <!-- Books Grid -->
+            <div class="books-grid" id="booksGrid">
+                <!-- Les livres seront chargés dynamiquement -->
+            </div>
+            
+            <!-- No Results -->
+            <div class="no-results" id="noResults" style="display: none;">
+                <div class="no-results-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h2>Aucun livre trouvé</h2>
+                <p>Aucun livre ne correspond à votre recherche. Essayez avec d'autres critères.</p>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <!-- La pagination sera générée dynamiquement -->
+            </div>
+        </div>
+    </main>
+    
+    <!-- Categories Section -->
+    <section class="categories-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">
+                    <i class="fas fa-tags"></i>
+                    Parcourir par Catégories
+                </span>
+                <h2 class="section-title">
+                    Explorez Nos <span class="accent">Catégories</span>
+                </h2>
+                <p class="section-subtitle">
+                    Trouvez votre prochaine lecture parmi nos collections thématiques
+                </p>
+            </div>
+            
+            <div class="categories-grid">
+                <div class="category-card" data-category="fiction">
+                    <div class="category-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3 class="category-title">Fiction</h3>
+                    <p class="category-count">12,500 livres</p>
+                </div>
+                
+                <div class="category-card" data-category="roman">
+                    <div class="category-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3 class="category-title">Roman</h3>
+                    <p class="category-count">8,750 livres</p>
+                </div>
+                
+                <div class="category-card" data-category="science-fiction">
+                    <div class="category-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3 class="category-title">Science-Fiction</h3>
+                    <p class="category-count">5,200 livres</p>
+                </div>
+                
+                <div class="category-card" data-category="fantasy">
+                    <div class="category-icon">
+                        <i class="fas fa-dragon"></i>
+                    </div>
+                    <h3 class="category-title">Fantasy</h3>
+                    <p class="category-count">4,800 livres</p>
+                </div>
+                
+                <div class="category-card" data-category="histoire">
+                    <div class="category-icon">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    <h3 class="category-title">Histoire</h3>
+                    <p class="category-count">6,300 livres</p>
+                </div>
+                
+                <div class="category-card" data-category="science">
+                    <div class="category-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <h3 class="category-title">Science</h3>
+                    <p class="category-count">3,500 livres</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-waves">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"></path>
+            </svg>
+        </div>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-logo">
+                        <i class="fas fa-book-open fa-2x" style="color: var(--primary);"></i>
+                        <div>
+                            <h4 style="color: var(--light);">Bibliothèque Prestige</h4>
+                            <p class="footer-description">Votre porte d'entrée vers un monde littéraire d'exception</p>
+                        </div>
+                    </div>
+                    <div class="social-links">
+                        <a href="#" class="social-link">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/22896292039" class="social-link">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Navigation</h4>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Accueil</a></li>
+                        <li><a href="books.html">Collection</a></li>
+                        <li><a href="wishlist.php">Ma Liste</a></li>
+                        <li><a href="dashboard.html">Dashboard</a></li>
+                        <li><a href="admin.html">Administration</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Ressources</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Guide d'utilisation</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Blog littéraire</a></li>
+                        <li><a href="#">Événements</a></li>
+                        <li><a href="#">Partenaires</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <ul class="footer-contact">
+                        <li>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Adidogome<br>Lomé, Togo</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone"></i>
+                            <span>+228 96 29 20 39</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            <span>intelligencecelebre@gmail.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="copyright">
+                    © 2024 Bibliothèque Prestige. Tous droits réservés.
+                </div>
+                <div class="footer-legal">
+                    <a href="#">Confidentialité</a>
+                    <a href="#">Conditions d'utilisation</a>
+                    <a href="#">Mentions légales</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Données des livres (simulation)
+        const booksData = [
+            {
+                id: 1,
+                title: "Le Seigneur des Anneaux",
+                author: "J.R.R. Tolkien",
+                category: "fantasy",
+                description: "Une épopée fantastique qui suit la quête du hobbit Frodon Sacquet pour détruire l'Anneau Unique.",
+                rating: 4.9,
+                price: "29.99",
+                image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&fit=crop&q=80",
+                isNew: true,
+                isPopular: true,
+                isPremium: false,
+                language: "fr"
+            },
+            {
+                id: 2,
+                title: "1984",
+                author: "George Orwell",
+                category: "science-fiction",
+                description: "Une dystopie qui explore les dangers du totalitarisme et de la surveillance de masse.",
+                rating: 4.8,
+                price: "19.99",
+                image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w-400&fit=crop&q=80",
+                isNew: false,
+                isPopular: true,
+                isPremium: true,
+                language: "fr"
+            },
+            {
+                id: 3,
+                title: "Le Petit Prince",
+                author: "Antoine de Saint-Exupéry",
+                category: "fiction",
+                description: "Un conte poétique et philosophique qui explore les thèmes de l'amitié, de l'amour et de la perte.",
+                rating: 4.7,
+                price: "15.99",
+                image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&fit=crop&q=80",
+                isNew: false,
+                isPopular: true,
+                isPremium: false,
+                language: "fr"
+            },
+            {
+                id: 4,
+                title: "Les Misérables",
+                author: "Victor Hugo",
+                category: "roman",
+                description: "Un roman historique qui suit la vie de plusieurs personnages dans la France du XIXe siècle.",
+                rating: 4.6,
+                price: "24.99",
+                image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&fit=crop&q=80",
+                isNew: false,
+                isPopular: true,
+                isPremium: false,
+                language: "fr"
+            },
+            {
+                id: 5,
+                title: "Da Vinci Code",
+                author: "Dan Brown",
+                category: "policier",
+                description: "Un thriller qui mêle mystères historiques, conspirations et énigmes cryptographiques.",
+                rating: 4.5,
+                price: "22.99",
+                image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&fit=crop&q=80",
+                isNew: true,
+                isPopular: true,
+                isPremium: false,
+                language: "fr"
+            },
+            {
+                id: 6,
+                title: "Harry Potter à l'école des sorciers",
+                author: "J.K. Rowling",
+                category: "fantasy",
+                description: "Le premier tome des aventures du jeune sorcier Harry Potter.",
+                rating: 4.9,
+                price: "18.99",
+                image: "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&fit=crop&q=80",
+                isNew: false,
+                isPopular: true,
+                isPremium: false,
+                language: "fr"
+            },
+            {
+                id: 7,
+                title: "Dune",
+                author: "Frank Herbert",
+                category: "science-fiction",
+                description: "Une épopée de science-fiction se déroulant dans un futur lointain sur la planète désertique Arrakis.",
+                rating: 4.8,
+                price: "26.99",
+                image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400&fit=crop&q=80",
+                isNew: true,
+                isPopular: false,
+                isPremium: true,
+                language: "fr"
+            },
+            {
+                id: 8,
+                title: "L'Étranger",
+                author: "Albert Camus",
+                category: "philosophie",
+                description: "Un roman qui explore l'absurdité de l'existence à travers le personnage de Meursault.",
+                rating: 4.7,
+                price: "16.99",
+                image: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&fit=crop&q=80",
+                isNew: false,
+                isPopular: true,
+                isPremium: false,
+                language: "fr"
+            },
+            {
+                id: 9,
+                title: "Guerre et Paix",
+                author: "Léon Tolstoï",
+                category: "histoire",
+                description: "Un roman historique qui décrit la vie de l'aristocratie russe pendant les guerres napoléoniennes.",
+                rating: 4.6,
+                price: "34.99",
+                image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&fit=crop&q=80",
+                isNew: false,
+                isPopular: false,
+                isPremium: false,
+                language: "fr"
+            },
+            {
+                id: 10,
+                title: "Le Nom de la Rose",
+                author: "Umberto Eco",
+                category: "policier",
+                description: "Un roman historique et policier se déroulant dans une abbaye bénédictine au XIVe siècle.",
+                rating: 4.5,
+                price: "23.99",
+                image: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&fit=crop&q=80",
+                isNew: false,
+                isPopular: true,
+                isPremium: false,
+                language: "fr"
+            },
+            {
+                id: 11,
+                title: "The Great Gatsby",
+                author: "F. Scott Fitzgerald",
+                category: "roman",
+                description: "Un roman qui critique le rêve américain à travers l'histoire de Jay Gatsby.",
+                rating: 4.7,
+                price: "17.99",
+                image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=400&fit=crop&q=80",
+                isNew: false,
+                isPopular: true,
+                isPremium: false,
+                language: "en"
+            },
+            {
+                id: 12,
+                title: "Cien años de soledad",
+                author: "Gabriel García Márquez",
+                category: "fiction",
+                description: "Une saga familiale qui mêle réalisme et magie dans le village fictif de Macondo.",
+                rating: 4.8,
+                price: "21.99",
+                image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&fit=crop&q=80",
+                isNew: true,
+                isPopular: false,
+                isPremium: true,
+                language: "es"
+            }
+        ];
+
+        // Variables globales
+        let currentPage = 1;
+        const booksPerPage = 9;
+        let filteredBooks = [...booksData];
+        let wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeBooksPage();
+            setupEventListeners();
+            loadBooks();
+        });
+
+        function initializeBooksPage() {
+            // Cacher le preloader
+            const preloader = document.getElementById('preloader');
+            if (preloader) {
+                setTimeout(() => {
+                    preloader.style.opacity = '0';
+                    setTimeout(() => {
+                        preloader.style.display = 'none';
+                    }, 300);
+                }, 1000);
+            }
+            
+            // Mettre à jour les statistiques
+            updateStats();
+        }
+
+        function setupEventListeners() {
+            // Recherche
+            const searchInput = document.getElementById('globalSearch');
+            const searchButton = document.getElementById('searchButton');
+            
+            if (searchInput && searchButton) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        filterBooks();
+                    }
+                });
+                
+                searchButton.addEventListener('click', filterBooks);
+            }
+            
+            // Filtres
+            document.getElementById('genreFilter').addEventListener('change', filterBooks);
+            document.getElementById('sortFilter').addEventListener('change', filterBooks);
+            document.getElementById('languageFilter').addEventListener('change', filterBooks);
+            
+            // Catégories
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const category = this.dataset.category;
+                    document.getElementById('genreFilter').value = category;
+                    filterBooks();
+                });
+            });
+            
+            // Vérifier la connexion pour wishlist
+            checkLoginForWishlist();
+        }
+
+        function loadBooks() {
+            const booksGrid = document.getElementById('booksGrid');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const noResults = document.getElementById('noResults');
+            
+            if (loadingSpinner) {
+                loadingSpinner.style.display = 'block';
+            }
+            
+            if (booksGrid) {
+                booksGrid.innerHTML = '';
+            }
+            
+            // Simuler un chargement
+            setTimeout(() => {
+                if (loadingSpinner) {
+                    loadingSpinner.style.display = 'none';
+                }
+                
+                if (filteredBooks.length === 0) {
+                    if (noResults) {
+                        noResults.style.display = 'block';
+                    }
+                    updateStats();
+                    updatePagination();
+                    return;
+                }
+                
+                if (noResults) {
+                    noResults.style.display = 'none';
+                }
+                
+                // Calculer les livres à afficher
+                const startIndex = (currentPage - 1) * booksPerPage;
+                const endIndex = startIndex + booksPerPage;
+                const booksToShow = filteredBooks.slice(startIndex, endIndex);
+                
+                // Générer les cartes de livre
+                booksToShow.forEach(book => {
+                    const bookCard = createBookCard(book);
+                    if (booksGrid) {
+                        booksGrid.appendChild(bookCard);
+                    }
+                });
+                
+                updateStats();
+                updatePagination();
+            }, 500);
+        }
+
+        function createBookCard(book) {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.dataset.id = book.id;
+            
+            // Badges
+            let badgesHtml = '';
+            if (book.isNew) {
+                badgesHtml += '<span class="badge badge-new"><i class="fas fa-star"></i> Nouveau</span>';
+            }
+            if (book.isPopular) {
+                badgesHtml += '<span class="badge badge-popular"><i class="fas fa-fire"></i> Populaire</span>';
+            }
+            if (book.isPremium) {
+                badgesHtml += '<span class="badge badge-premium"><i class="fas fa-crown"></i> Premium</span>';
+            }
+            
+            // Étoiles de notation
+            const rating = book.rating || 0;
+            const fullStars = Math.floor(rating);
+            const halfStar = (rating - fullStars) >= 0.5;
+            let starsHtml = '';
+            
+            for (let i = 0; i < fullStars; i++) {
+                starsHtml += '<i class="fas fa-star"></i>';
+            }
+            if (halfStar) {
+                starsHtml += '<i class="fas fa-star-half-alt"></i>';
+            }
+            const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+            for (let i = 0; i < emptyStars; i++) {
+                starsHtml += '<i class="far fa-star"></i>';
+            }
+            
+            // Vérifier si le livre est dans la wishlist
+            const isInWishlist = wishlist.includes(book.id);
+            const wishlistClass = isInWishlist ? 'active' : '';
+            
+            card.innerHTML = `
+                <div class="book-badge">
+                    ${badgesHtml}
+                </div>
+                <button class="wishlist-btn ${wishlistClass}" data-book-id="${book.id}">
+                    <i class="fas fa-heart"></i>
+                </button>
+                <div class="book-image">
+                    <img src="${book.image}" alt="${book.title}" loading="lazy">
+                </div>
+                <div class="book-info">
+                    <span class="book-category">${book.category}</span>
+                    <h3 class="book-title">${book.title}</h3>
+                    <p class="book-author">${book.author}</p>
+                    <p class="book-description">${book.description}</p>
+                    <div class="book-meta">
+                        <div class="book-rating">
+                            <div class="book-stars">
+                                ${starsHtml}
+                            </div>
+                            <span>${rating.toFixed(1)}</span>
+                        </div>
+                        <div class="book-price">${book.price} €</div>
+                    </div>
+                    <div class="book-actions">
+                        <a href="book-details.html?id=${book.id}" class="btn-book btn-details">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Détails</span>
+                        </a>
+                        <a href="#" class="btn-book btn-read">
+                            <i class="fas fa-book-open"></i>
+                            <span>Lire</span>
+                        </a>
+                    </div>
+                </div>
+            `;
+            
+            // Ajouter l'événement pour le bouton wishlist
+            const wishlistBtn = card.querySelector('.wishlist-btn');
+            if (wishlistBtn) {
+                wishlistBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    toggleWishlist(book.id, this);
+                });
+            }
+            
+            return card;
+        }
+
+        function filterBooks() {
+            const searchTerm = document.getElementById('globalSearch').value.toLowerCase();
+            const genre = document.getElementById('genreFilter').value;
+            const sort = document.getElementById('sortFilter').value;
+            const language = document.getElementById('languageFilter').value;
+            
+            // Filtrer les livres
+            filteredBooks = booksData.filter(book => {
+                // Recherche
+                const matchesSearch = !searchTerm || 
+                    book.title.toLowerCase().includes(searchTerm) ||
+                    book.author.toLowerCase().includes(searchTerm) ||
+                    book.category.toLowerCase().includes(searchTerm) ||
+                    book.description.toLowerCase().includes(searchTerm);
+                
+                // Genre
+                const matchesGenre = !genre || book.category === genre;
+                
+                // Langue
+                const matchesLanguage = !language || book.language === language;
+                
+                return matchesSearch && matchesGenre && matchesLanguage;
+            });
+            
+            // Trier les livres
+            switch(sort) {
+                case 'recent':
+                    // Pour la démo, on considère que les livres avec isNew sont plus récents
+                    filteredBooks.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+                    break;
+                case 'popular':
+                    // Pour la démo, on considère que les livres avec isPopular sont plus populaires
+                    filteredBooks.sort((a, b) => (b.isPopular ? 1 : 0) - (a.isPopular ? 1 : 0));
+                    break;
+                case 'rating':
+                    filteredBooks.sort((a, b) => b.rating - a.rating);
+                    break;
+                case 'title-asc':
+                    filteredBooks.sort((a, b) => a.title.localeCompare(b.title));
+                    break;
+                case 'title-desc':
+                    filteredBooks.sort((a, b) => b.title.localeCompare(a.title));
+                    break;
+            }
+            
+            // Revenir à la première page
+            currentPage = 1;
+            
+            // Recharger les livres
+            loadBooks();
+        }
+
+        function toggleWishlist(bookId, button) {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            
+            if (!isLoggedIn) {
+                // Stocker la redirection
+                localStorage.setItem('redirectAfterLogin', 'books.html');
+                // Rediriger vers la page de connexion
+                window.location.href = 'login.html?redirect=books';
+                return;
+            }
+            
+            const index = wishlist.indexOf(bookId);
+            
+            if (index === -1) {
+                // Ajouter à la wishlist
+                wishlist.push(bookId);
+                button.classList.add('active');
+                showNotification('Livre ajouté à votre liste de lecture');
+            } else {
+                // Retirer de la wishlist
+                wishlist.splice(index, 1);
+                button.classList.remove('active');
+                showNotification('Livre retiré de votre liste de lecture');
+            }
+            
+            // Sauvegarder dans localStorage
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            
+            // Animer le bouton
+            button.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        function updateStats() {
+            const booksShown = document.getElementById('booksShown');
+            const booksTotal = document.getElementById('booksTotal');
+            
+            if (booksShown) {
+                const shown = Math.min(filteredBooks.length, booksPerPage);
+                booksShown.textContent = shown;
+            }
+            
+            if (booksTotal) {
+                booksTotal.textContent = filteredBooks.length.toLocaleString();
+            }
+        }
+
+        function updatePagination() {
+            const pagination = document.getElementById('pagination');
+            if (!pagination) return;
+            
+            const totalPages = Math.ceil(filteredBooks.length / booksPerPage);
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+            
+            let paginationHtml = '';
+            
+            // Bouton précédent
+            if (currentPage > 1) {
+                paginationHtml += `
+                    <button class="page-btn" onclick="changePage(${currentPage - 1})">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                `;
+            }
+            
+            // Pages
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    paginationHtml += `
+                        <button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">
+                            ${i}
+                        </button>
+                    `;
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    paginationHtml += '<span class="page-ellipsis">...</span>';
+                }
+            }
+            
+            // Bouton suivant
+            if (currentPage < totalPages) {
+                paginationHtml += `
+                    <button class="page-btn" onclick="changePage(${currentPage + 1})">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                `;
+            }
+            
+            pagination.innerHTML = paginationHtml;
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            loadBooks();
+            
+            // Scroll vers le haut de la grille
+            const booksSection = document.querySelector('.books-section');
+            if (booksSection) {
+                booksSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function showNotification(message) {
+            // Créer une notification temporaire
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${message}</span>
+            `;
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--primary);
+                color: var(--secondary);
+                padding: 1rem 1.5rem;
+                border-radius: var(--radius);
+                box-shadow: var(--shadow-lg);
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+            
+            // Ajouter l'animation CSS
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+                @keyframes slideOut {
+                    from {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                    to {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        function checkLoginForWishlist() {
+            const wishlistBtns = document.querySelectorAll('.wishlist-btn');
+            
+            wishlistBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                    
+                    if (!isLoggedIn) {
+                        e.preventDefault();
+                        localStorage.setItem('redirectAfterLogin', 'books.html');
+                        window.location.href = 'login.html?redirect=books';
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>
